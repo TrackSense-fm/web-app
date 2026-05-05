@@ -60,22 +60,24 @@ export default function SharePage() {
 
         {status === 'valid' && data && (
           <div className={card}>
-            <div className="flex flex-col gap-1 w-full">
-              <span className="text-xs text-[#8b8fba]/60 uppercase tracking-wide">Share code</span>
-              <p className="text-sm text-[#8b8fba]">
-                <strong className="font-mono font-bold text-white">{code}</strong>
-              </p>
-            </div>
+            <div className='flex w-full'>
+              <div className="flex flex-col gap-1 w-full">
+                <span className="text-xs text-[#8b8fba]/60 uppercase font-bold tracking-tight">Share code</span>
+                <p className="text-sm text-[#8b8fba]">
+                  <strong className="font-mono font-bold text-white">{code}</strong>
+                </p>
+              </div>
 
-            <div className="w-full flex flex-col gap-2 border-t border-[#31326F]/50 pt-4">
-              <div className="flex flex-col gap-1">
-                <span className="text-xs text-[#8b8fba]/60 uppercase tracking-wide">Permissions</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {data.permissions.map(p => (
-                    <span key={p} className="px-2 py-0.5 rounded-md bg-[#31326F]/40 border border-[#31326F] text-xs font-mono text-white">
-                      {p}
-                    </span>
-                  ))}
+              <div className="w-full flex flex-col gap-2">
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs text-[#8b8fba]/60 uppercase font-bold tracking-tight">Permissions</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {data.permissions.map(p => (
+                      <span key={p} className="px-2 py-0.5 rounded-md bg-[#31326F]/40 border border-[#31326F] text-xs font-mono text-white">
+                        {p}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
