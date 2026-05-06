@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { onValue, ref } from "firebase/database";
 import { database } from "../firebase";
 
-const ITUNES_SEARCH = "https://itunes.apple.com/search";
+const ARTWORK_API = "https://getartwork-6jveqlm3va-uc.a.run.app";
 
 function formatTime(seconds?: number) {
   if (seconds === undefined) return "0:00";
@@ -133,12 +133,12 @@ export default function QueueView({ ownerId }: { ownerId: string }) {
 
     setArtwork(null);
     const controller = new AbortController();
-    const params = new URLSearchParams({ term: `${title} ${artistName}`, media: "music", entity: "song", limit: "1" });
-    fetch(`${ITUNES_SEARCH}?${params}`, { signal: controller.signal })
+    const params = new URLSearchParams({ title });
+    if (artistName) params.set("artist", artistName);
+    fetch(`${ARTWORK_API}?${params}`, { signal: controller.signal })
       .then(res => res.json())
       .then(data => {
-        const url: string | undefined = data.results?.[0]?.artworkUrl100;
-        setArtwork(url ? url.replace("100x100bb", "600x600bb") : null);
+        setArtwork(data.artworkUrl600 ?? data.artworkUrl100 ?? null);
       })
       .catch(() => {});
 
