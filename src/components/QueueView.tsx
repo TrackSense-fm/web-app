@@ -1,190 +1,80 @@
-import { useEffect, useState } from "react";
-import { onValue, ref } from "firebase/database";
-import { database } from "../firebase";
+import { useState } from "react"
+import { useQueueData } from "./useQueueData"
+import { MiniPlayer } from "./MiniPlayer"
 
-const ARTWORK_API = "https://getartwork-6jveqlm3va-uc.a.run.app";
-
-function formatTime(seconds?: number) {
-  if (seconds === undefined) return "0:00";
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${String(secs).padStart(2, "0")}`;
-}
-
-function ProgressBar({ playbackTime, duration }: { playbackTime: number; duration: number }) {
-  const pct = duration > 0 ? Math.min((playbackTime / duration) * 100, 100) : 0;
-  return (
-    <div className="flex flex-col gap-1.5 mt-3">
-      <div className="relative h-1 w-full rounded-full bg-[#31326F]/40 overflow-hidden">
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-[#8b8fba] transition-all duration-1000"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <div className="flex justify-between">
-        <span className="text-[10px] font-semibold tabular-nums text-[#8b8fba]/70">{formatTime(playbackTime)}</span>
-        <span className="text-[10px] font-semibold tabular-nums text-[#8b8fba]/70">-{formatTime(duration - playbackTime)}</span>
-      </div>
-    </div>
-  );
-}
-
-
-function CurrentItem({
-  title,
-  artistName,
-  playbackTime,
-  duration,
-  artwork,
-}: {
-  title: string;
-  artistName: string;
-  playbackTime: number;
-  duration: number;
-  artwork: string | null;
-}) {
-  return (
-    <div className="rounded-xl border border-[#31326F] bg-[#1c1e42] p-4">
-      <div className="flex items-center gap-4">
-        {/* Artwork */}
-        {artwork && (
-          <img
-            src={artwork}
-            alt=""
-            className="w-20 h-20 rounded-xl object-cover flex-shrink-0"
-          />
-        )}
-
-        {/* Track info */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className="flex h-2 w-2 flex-shrink-0">
-              <span className="absolute inline-flex h-2 w-2 animate-ping rounded-full bg-[#8b8fba] opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8b8fba]" />
-            </span>
-            <p className="text-sm font-bold text-white leading-snug truncate">{title}</p>
-          </div>
-          <p className="text-xs text-[#8b8fba] truncate pl-4">{artistName}</p>
-          <ProgressBar playbackTime={playbackTime} duration={duration} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function QueueItem({
+export function QueueItem({
   title,
   artistName,
   index,
 }: {
-  title: string;
-  artistName: string;
-  index: number;
+  title: string
+  artistName: string
+  index: number
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[#31326F]/60 bg-[#161837] px-4 py-3 hover:border-[#31326F] hover:bg-[#1c1e42] transition-colors">
-      <span className="w-5 flex-shrink-0 text-center text-xs font-semibold tabular-nums text-[#8b8fba]/40">
+    <div className="flex items-center gap-4 px-2 py-3 rounded-lg hover:bg-white/[0.025] transition-colors duration-150 group border-b border-[#18172A]/60 last:border-0">
+      <span className="w-5 flex-shrink-0 text-right text-xs font-medium tabular-nums text-[#6B6784] group-hover:text-[#9B97B8] transition-colors">
         {index + 1}
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-[#c8caef] truncate">{title}</p>
-        <p className="text-xs text-[#8b8fba]/70 mt-0.5 truncate">{artistName}</p>
+        <p className="text-sm font-semibold tracking-tight text-[#E8E4FF] truncate">{title}</p>
+        <p className="text-xs tracking-tight text-[#9B97B8] mt-0.5 truncate">{artistName}</p>
       </div>
     </div>
-  );
+  )
 }
 
 function LoadingSkeleton() {
   return (
     <div className="flex flex-col md:flex-row gap-6 md:gap-10 animate-pulse w-full md:flex-1 md:min-h-0">
       <div className="md:flex-1 flex flex-col gap-3">
-        <div className="h-3 w-24 rounded bg-[#31326F]/40" />
-        <div className="rounded-xl border border-[#31326F]/40 bg-[#1c1e42]/50 h-[108px]" />
+        <div className="h-2.5 w-20 rounded bg-[#2E2B46]/60" />
+        <div className="rounded-2xl border border-[#2E2B46]/40 bg-[#1C1A2A]/50 h-[140px]" />
       </div>
       <div className="md:flex-1 flex flex-col gap-3 md:min-h-0">
-        <div className="h-3 w-16 rounded bg-[#31326F]/40" />
+        <div className="h-2.5 w-14 rounded bg-[#2E2B46]/60" />
         {[0, 1, 2].map(i => (
-          <div key={i} className="rounded-xl border border-[#31326F]/30 bg-[#161837]/50 h-14 flex-shrink-0" />
+          <div key={i} className="rounded-lg bg-[#1C1A2A]/50 h-12 flex-shrink-0" />
         ))}
       </div>
     </div>
-  );
+  )
 }
 
 export default function QueueView({ ownerId }: { ownerId: string }) {
-  const [queue, setQueue] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [artwork, setArtwork] = useState<string | null>(null);
+  const { loading, currentSong, artwork, primaryColor, textColor, isPaused, playbackTime, deviceID, deviceModel, audioOutput } = useQueueData(ownerId)
+  const [showQueue, setShowQueue] = useState(false)
 
-  useEffect(() => {
-    const queueRef = ref(database, `users/${ownerId}/queue`);
-    const unsubscribe = onValue(queueRef, (snapshot) => {
-      setQueue(snapshot.val());
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, [ownerId]);
+  if (loading) return <div className="animate-fade-in w-full md:flex-1 md:min-h-0"><LoadingSkeleton /></div>
 
-  const title = queue?.currentSongMeta?.title;
-  const artistName = queue?.currentSongMeta?.artistName;
-
-  useEffect(() => {
-    if (!title) { setArtwork(null); return; }
-
-    setArtwork(null);
-    const controller = new AbortController();
-    const params = new URLSearchParams({ title });
-    if (artistName) params.set("artist", artistName);
-    fetch(`${ARTWORK_API}?${params}`, { signal: controller.signal })
-      .then(res => res.json())
-      .then(data => {
-        setArtwork(data.artworkUrl600 ?? data.artworkUrl100 ?? null);
-      })
-      .catch(() => {});
-
-    return () => controller.abort();
-  }, [title, artistName]);
-
-  if (loading) return <LoadingSkeleton />;
-
-  if (!queue?.currentSongMeta) {
+  if (!currentSong) {
     return (
       <div className="flex flex-col items-center gap-2 py-8 text-center">
-        <p className="text-sm font-semibold text-[#8b8fba]">Nothing playing right now</p>
-        <p className="text-xs text-[#8b8fba]/50">Start playing something in TrackSense to see your queue here.</p>
+        <p className="text-[9px] font-semibold uppercase tracking-tight text-[#3E3B56]">Nothing playing</p>
+        <p className="text-[11px] text-[#2E2C42] mt-0.5">Start playing something in TrackSense to see your queue here.</p>
       </div>
-    );
+    )
   }
 
   return (
-    <div className="flex flex-col md:flex-row w-full gap-6 md:gap-10 md:flex-1 md:min-h-0">
-      {/* Left — Now Playing */}
-      <div className="md:flex-1 flex flex-col gap-1.5">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-[#8b8fba]/50">Now Playing</span>
-        <CurrentItem
-          title={title}
-          artistName={artistName}
-          playbackTime={queue.playbackTime ?? 0}
-          duration={queue.currentSongMeta.durationSeconds ?? 0}
+    <div className="w-full animate-fade-up">
+      <div className="mb-6">
+        <MiniPlayer
+          title={currentSong.title}
+          artistName={currentSong.artistName}
+          playbackTime={playbackTime}
+          duration={currentSong.durationSeconds}
           artwork={artwork}
+          primaryColor={primaryColor}
+          textColor={textColor}
+          isPaused={isPaused}
+          showQueue={showQueue}
+          onToggleQueue={() => setShowQueue(q => !q)}
+          deviceID={deviceID}
+          deviceModel={deviceModel}
+          audioOutput={audioOutput}
         />
       </div>
-
-      {/* Right — Up Next (scrollable) */}
-      {queue?.upcomingMeta && queue.upcomingMeta.length > 0 ? (
-        <div className="md:flex-1 flex flex-col gap-2 md:min-h-0 md:overflow-hidden">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-[#8b8fba]/50 flex-shrink-0">Up Next</span>
-          <ul className="flex flex-col gap-1.5 md:overflow-y-auto">
-            {queue.upcomingMeta.map((song: any, index: number) => (
-              <li key={index} className="flex-shrink-0">
-                <QueueItem title={song.title} artistName={song.artistName} index={index} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <div className="hidden md:block md:flex-1" />
-      )}
     </div>
-  );
+  )
 }
