@@ -23,9 +23,12 @@ export function SongRow({
       key={song.id}
       onClick={() => {
         setNavigating(true)
-        requestAnimationFrame(() => navigate(`/songs/i/${song.id.slice(2)}`, { state: { song, plays } }))
+        requestAnimationFrame(() => song.id.startsWith('i.')
+          ? navigate(`/songs/i/${song.id.slice(2)}`, { state: { song, plays } })
+          : navigate(`/songs/c/${song.id}`, { state: { song, plays } })
+        )
       }}
-      className="px-5 py-2 flex items-center gap-3 hover:bg-white/[0.018] transition-colors duration-100 border-b border-[#18172A]/50 cursor-pointer"
+      className="px-5 py-1.5 flex items-center gap-3 hover:bg-white/[0.018] transition-colors duration-100 border-b border-[#18172A]/50 cursor-pointer"
     >
       {song.artwork ? (
         <img src={song.artwork} alt="" className="w-8 h-8 rounded-md object-cover flex-shrink-0" />
