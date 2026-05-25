@@ -182,16 +182,22 @@ export function PlaylistDetailView() {
 
   return (
     <div ref={containerRef} className="flex-1 flex flex-col">
-      <StickyHeader 
+      <StickyHeader
         headerRef={headerRef}
         largeArtwork={largeArtwork}
         accent={accent}
         title={playlist.name}
         artistName={playlist.curatorName}
+        navigate={navigate}
       />
 
       {/* Hero */}
-      <div className="z-10 px-5 pt-0 mt-[-20px] pb-6" style={{ background: '#151420' }}>
+      <div className="z-10 px-5 pt-0 mt-[-32px] pb-6" style={{ background: '#151420' }}>
+        <button onClick={() => navigate(-1)} className="flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full cursor-pointer mb-3" style={{ background: '#211F35' }}>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M10 3L5 8L10 13" stroke="#9B97B8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <div className="flex items-start gap-5">
           {largeArtwork ? (
             <img
