@@ -124,7 +124,7 @@ function App() {
                 share code.
               </span>
             </h1>
-            <p className="text-[13px] text-[#534F6E] mt-3 leading-relaxed">
+            <p className="text-[13px] text-[#7B7898] mt-3 leading-relaxed">
               Enter the 6-character code that was shared with you.
             </p>
           </div>
@@ -162,13 +162,13 @@ function App() {
             <div className="flex flex-col items-center gap-3 pt-1">
               <button
                 onClick={() => navigate('/auth')}
-                className="text-[11px] text-[#3E3B56] hover:text-[#7B7898] transition-colors duration-200 cursor-pointer text-center py-1"
+                className="text-[11px] text-[#6B6784] hover:text-[#9B97B8] transition-colors duration-200 cursor-pointer text-center py-1"
               >
                 I want to sign in
               </button>
               <button
                 onClick={() => setShowHint(h => !h)}
-                className="text-[11px] text-[#3E3B56] hover:text-[#7B7898] transition-colors duration-200 cursor-pointer inline-flex items-center gap-1.5"
+                className="text-[11px] text-[#6B6784] hover:text-[#9B97B8] transition-colors duration-200 cursor-pointer inline-flex items-center gap-1.5"
               >
                 <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full border border-current text-[8px] font-bold leading-none shrink-0">i</span>
                 Where do I find this?
@@ -182,7 +182,7 @@ function App() {
                       { n: '02', text: <span>Tap your <strong className="text-white font-medium">Profile</strong> avatar → Settings.</span> },
                       { n: '03', text: <span>Copy from the <strong className="text-white font-medium">Share</strong> section.</span> },
                     ].map(({ n, text }) => (
-                      <li key={n} className="flex gap-3 text-[12px] text-[#534F6E]">
+                      <li key={n} className="flex gap-3 text-[12px] text-[#7B7898]">
                         <span className="text-white font-semibold text-[10px] pt-0.5 flex-shrink-0 tabular-nums">{n}</span>
                         {text}
                       </li>
