@@ -10,7 +10,7 @@ import type { Album } from './AlbumsView'
 import { addScrollBehaviour, CustomPicker, StickyHeader } from './SongDetailView'
 
 const TABS: { id: string; label: string }[] = [
-  { id: 'stats', label: 'Stats' },
+  { id: 'stats', label: 'Insights' },
   { id: 'tracks', label: 'Tracks' },
 ]
 
@@ -236,8 +236,7 @@ export function AlbumDetailView() {
   const [textColor1, setTextColor1] = useState<string | null>(state?.album?.textColor1 ?? null)
   const [loading, setLoading] = useState(!state?.album)
 
-  // fbKey is the iOS library numeric ID used as the Firebase key, matched by title+artist in AlbumsView
-  const albumKey = state?.album?.fbKey ?? undefined
+  const [albumKey, setAlbumKey] = useState<string | undefined>(state?.album?.fbKey ?? undefined)
   const [activeTab, setActiveTab] = useState<string>('stats')
 
   const headerRef = useRef<HTMLDivElement>(null)
@@ -281,6 +280,18 @@ export function AlbumDetailView() {
     return () => { cancelled = true }
   }, [musicKitId, state?.album])
 
+  useEffect(() => {
+    if (albumKey || !album) return
+    return onValue(ref(database, `users/${uid}/albums`), snap => {
+      const val = snap.val()
+      if (!val) return
+      const match = Object.entries(val as Record<string, any>).find(
+        ([, v]) => v.title === album.title && v.artistName === album.artistName
+      )
+      if (match) setAlbumKey(match[0])
+    })
+  }, [uid, album, albumKey])
+
   if (loading) {
     return (
       <div className="flex-1 flex items-center justify-center">
@@ -305,15 +316,21 @@ export function AlbumDetailView() {
 
   return (
     <div ref={containerRef} className="flex-1 flex flex-col">
-      <StickyHeader 
+      <StickyHeader
         headerRef={headerRef}
         largeArtwork={largeArtwork}
         accent={accent}
         title={album.title}
         artistName={album.artistName}
+        navigate={navigate}
       />
       {/* Hero — sticky */}
-      <div className="z-10 px-5 pt-0 mt-[-20px] pb-6" style={{ background: '#151420' }}>
+      <div className="z-10 px-5 pt-0 mt-[-32px] pb-6" style={{ background: '#151420' }}>
+        <button onClick={() => navigate(-1)} className="flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full cursor-pointer mb-3" style={{ background: '#211F35' }}>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M10 3L5 8L10 13" stroke="#9B97B8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <div className="flex items-start gap-5">
           {largeArtwork ? (
             <img
