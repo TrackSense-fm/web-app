@@ -1,6 +1,6 @@
 import { useSmoothTime } from "./useSmoothTime"
 import { Marquee } from "./MiniPlayer"
-import { SkipBackIcon, SkipForwardIcon, PlayIcon, PauseIcon, ShuffleIcon, RepeatIcon, QueueIcon, LyricsIcon } from "./ui/PlaybackIcons"
+import { SkipBackIcon, SkipForwardIcon, PlayIcon, PauseIcon, ShuffleIcon, RepeatIcon, RepeatOneIcon, QueueIcon, LyricsIcon } from "./ui/PlaybackIcons"
 import { AudioOutputIcon } from "./ui/AudioOutputIcon"
 import type { AudioOutput } from "./useQueueData"
 
@@ -42,12 +42,20 @@ export function FullPlayer({
   isPaused,
   showQueue,
   onToggleQueue,
+  onTogglePlayPause,
+  onSkipNext,
+  onSkipPrevious,
+  onToggleShuffle,
+  onCycleRepeat,
   showLyrics: _showLyrics,
   onToggleLyrics,
   onClose,
+  onPiP,
   audioOutput,
   deviceModel,
   deviceID,
+  shuffleMode = "off",
+  repeatMode = "none",
 }: {
   title: string
   artistName: string
@@ -59,12 +67,20 @@ export function FullPlayer({
   isPaused: boolean
   showQueue?: boolean
   onToggleQueue?: () => void
+  onTogglePlayPause?: () => void
+  onSkipNext?: () => void
+  onSkipPrevious?: () => void
+  onToggleShuffle?: () => void
+  onCycleRepeat?: () => void
   showLyrics?: boolean
   onToggleLyrics?: () => void
   onClose?: () => void
+  onPiP?: () => void
   audioOutput?: AudioOutput | null
   deviceModel?: string | null
   deviceID?: string | null
+  shuffleMode?: "songs" | "off"
+  repeatMode?: "none" | "one" | "all"
 }) {
   const smoothTime = useSmoothTime(playbackTime, isPaused)
   const pct = duration > 0 ? Math.min((smoothTime / duration) * 100, 100) : 0
@@ -130,13 +146,51 @@ export function FullPlayer({
           <span className="w-7 flex-shrink-0 text-[12px] font-bold tracking-tight" style={{ color: fg.primary }}>-{formatTime(Math.max(0, duration - smoothTime))}</span>
         </div>
 
-        {/* Controls (decorative) */}
-        <div className="flex items-center justify-center gap-8 cursor-not-allowed mt-4 mb-6 px-5" style={{ color: fg.primary, opacity: 0.4 }}>
-          <ShuffleIcon size={20} />
-          <SkipBackIcon size={25} />
-          {isPaused ? <PlayIcon size={30} /> : <PauseIcon size={30} />}
-          <SkipForwardIcon size={25} />
-          <RepeatIcon size={20} />
+        {/* Controls */}
+        <div className="flex items-center justify-center gap-8 mt-4 mb-6 px-5" style={{ color: fg.primary }}>
+          {onToggleShuffle ? (
+            <button onClick={onToggleShuffle} className="inline-flex items-center justify-center rounded-full px-2.5 py-1.5 -mr-2 cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60" style={shuffleMode === "songs" ? { background: hexToRgba(fg.primary, 0.15), boxShadow: `0 0 0 1px ${hexToRgba(fg.primary, 0.35)}` } : {}} aria-label="Toggle shuffle">
+              <ShuffleIcon size={20} style={{ opacity: shuffleMode === "songs" ? 1 : 0.4 }} />
+            </button>
+          ) : (
+            <span className="inline-flex items-center justify-center rounded-full px-2.5 py-1.5 -mr-2" style={shuffleMode === "songs" ? { background: hexToRgba(fg.primary, 0.15), boxShadow: `0 0 0 1px ${hexToRgba(fg.primary, 0.35)}` } : {}}>
+              <ShuffleIcon size={20} style={{ opacity: shuffleMode === "songs" ? 1 : 0.4 }} />
+            </span>
+          )}
+          {onSkipPrevious ? (
+            <button onClick={onSkipPrevious} className="inline-flex cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60" aria-label="Skip back">
+              <SkipBackIcon size={25} />
+            </button>
+          ) : (
+            <SkipBackIcon size={25} style={{ opacity: 0.4 }} />
+          )}
+          {onTogglePlayPause ? (
+            <button
+              onClick={onTogglePlayPause}
+              className="inline-flex cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60"
+              aria-label={isPaused ? "Play" : "Pause"}
+            >
+              {isPaused ? <PlayIcon size={30} /> : <PauseIcon size={30} />}
+            </button>
+          ) : (
+            isPaused ? <PlayIcon size={30} style={{ opacity: 0.4 }} /> : <PauseIcon size={30} style={{ opacity: 0.4 }} />
+          )}
+          {onSkipNext ? (
+            <button onClick={onSkipNext} className="inline-flex cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60" aria-label="Skip forward">
+              <SkipForwardIcon size={25} />
+            </button>
+          ) : (
+            <SkipForwardIcon size={25} style={{ opacity: 0.4 }} />
+          )}
+          {onCycleRepeat ? (
+            <button onClick={onCycleRepeat} className="inline-flex items-center justify-center rounded-full px-2.5 py-1.5 -ml-2 cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60" style={repeatMode !== "none" ? { background: hexToRgba(fg.primary, 0.15), boxShadow: `0 0 0 1px ${hexToRgba(fg.primary, 0.35)}` } : {}} aria-label="Cycle repeat">
+              {repeatMode === "one" ? <RepeatOneIcon size={20} /> : <RepeatIcon size={20} style={{ opacity: repeatMode === "all" ? 1 : 0.4 }} />}
+            </button>
+          ) : (
+            <span className="inline-flex items-center justify-center rounded-full px-2.5 py-1.5 -ml-2" style={repeatMode !== "none" ? { background: hexToRgba(fg.primary, 0.15), boxShadow: `0 0 0 1px ${hexToRgba(fg.primary, 0.35)}` } : {}}>
+              {repeatMode === "one" ? <RepeatOneIcon size={20} /> : <RepeatIcon size={20} style={{ opacity: repeatMode === "all" ? 1 : 0.4 }} />}
+            </span>
+          )}
         </div>
 
         {/* Bottom bar */}
@@ -168,6 +222,20 @@ export function FullPlayer({
           <button disabled className="inline-flex items-center justify-center p-2 rounded-lg cursor-not-allowed">
             <AudioOutputIcon audioOutput={audioOutput} size={26} style={{ color: fg.muted }} />
           </button>
+
+          {onPiP && (
+            <button
+              onClick={onPiP}
+              className="inline-flex items-center justify-center p-2 rounded-lg cursor-pointer transition-opacity duration-200 hover:opacity-100 opacity-70"
+              style={{ color: fg.primary }}
+              aria-label="Open mini player"
+            >
+              <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="3" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+                <rect x="8.5" y="7.5" width="6" height="4.5" rx="1" fill="currentColor" />
+              </svg>
+            </button>
+          )}
 
 {onToggleQueue && (
             <button
