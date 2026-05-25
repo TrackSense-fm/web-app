@@ -9,7 +9,7 @@ import { ensureMusicKit, artworkUrl } from '../../lib/musickit'
 import type { Song } from '@/components/musicItems/SongRow'
 
 const TABS: { id: string; label: string }[] = [
-  { id: 'stats', label: 'Stats' },
+  { id: 'stats', label: 'Insights' },
   { id: 'lyrics', label: 'Lyrics' },
   { id: 'credits', label: 'Credits' },
 ]
@@ -43,12 +43,12 @@ function formatDuration(ms: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`
 }
 
-function StatsTab({ song, uid, accent }: { song: Song; uid: string; accent: string | null }) {
+function StatsTab({ songId, uid, accent, durationMs, genreNames }: { songId: string; uid: string; accent: string | null; durationMs?: number; genreNames?: string[] }) {
   const color = accent ?? '#9B97B8'
   const [cumulative, setCumulative] = useState<{ date: string; plays: number }[]>([])
 
   useEffect(() => {
-    const songKey = song.id.replace(/\./g, '_')
+    const songKey = songId.replace(/\./g, '_')
     return onValue(ref(database, `users/${uid}/songs/${songKey}/history`), snap => {
       const val = snap.val()
       if (val && typeof val === 'object') {
@@ -60,7 +60,7 @@ function StatsTab({ song, uid, accent }: { song: Song; uid: string; accent: stri
         setCumulative([])
       }
     })
-  }, [uid, song.id])
+  }, [uid, songId])
 
   const dailyDeltas = cumulative.slice(1).map((e, i) => ({ date: e.date, plays: Math.max(0, e.plays - cumulative[i].plays) }))
   const bestDayEntry = dailyDeltas.length ? dailyDeltas.reduce((a, b) => b.plays > a.plays ? b : a) : null
@@ -79,9 +79,9 @@ function StatsTab({ song, uid, accent }: { song: Song; uid: string; accent: stri
             <span className="text-[12px] font-semibold tracking-tight text-[#534F6E] lowercase">total plays</span>
           </div>
         )}
-        {totalPlays != null && song.durationMs > 0 && (
+        {totalPlays != null && (durationMs ?? 0) > 0 && (
           <div className="rounded-xl px-5 pt-4 pb-4 flex flex-col gap-1 border border-[#2E2C45]">
-            <span className="text-2xl font-bold tracking-tight" style={{ color }}>{Math.round(totalPlays * song.durationMs / 60000).toLocaleString()}</span>
+            <span className="text-2xl font-bold tracking-tight" style={{ color }}>{Math.round(totalPlays * durationMs! / 60000).toLocaleString()}</span>
             <span className="text-[12px] font-semibold tracking-tight text-[#534F6E] lowercase">minutes listened (estimated)</span>
           </div>
         )}
@@ -98,9 +98,9 @@ function StatsTab({ song, uid, accent }: { song: Song; uid: string; accent: stri
           </div>
         )}
       </div>
-      {(song.genreNames?.length ?? 0) > 0 && (
+      {(genreNames?.length ?? 0) > 0 && (
         <div className="rounded-xl px-5 pt-4 pb-4 flex flex-col gap-1 border border-[#2E2C45]">
-          <span className="text-2xl font-bold tracking-tight" style={{ color }}>{(song.genreNames ?? []).join(', ')}</span>
+          <span className="text-2xl font-bold tracking-tight" style={{ color }}>{(genreNames ?? []).join(', ')}</span>
           <span className="text-[12px] font-semibold tracking-tight text-[#534F6E] lowercase">genre</span>
         </div>
       )}
@@ -108,7 +108,7 @@ function StatsTab({ song, uid, accent }: { song: Song; uid: string; accent: stri
       {/* Charts */}
       {cumulative.length > 0 && (
         <div className="flex gap-3">
-          <div className="rounded-xl border border-[#2E2C45] p-4 flex flex-col gap-3 flex-1">
+          <div className="rounded-xl border border-[#2E2C45] p-4 flex flex-col gap-3 flex-1 min-w-0">
             <div>
               <p className="text-base font-bold tracking-tight text-[#E8E4FF]">Play History</p>
               <p className="text-xs font-semibold tracking-tight text-[#534F6E]">Cumulative plays over time</p>
@@ -129,7 +129,7 @@ function StatsTab({ song, uid, accent }: { song: Song; uid: string; accent: stri
             </ChartContainer>
           </div>
           {dailyDeltas.length > 0 && (
-            <div className="rounded-xl border border-[#2E2C45] p-4 flex flex-col gap-3 flex-1">
+            <div className="rounded-xl border border-[#2E2C45] p-4 flex flex-col gap-3 flex-1 min-w-0">
               <div>
                 <p className="text-base font-bold tracking-tight text-[#E8E4FF]">Daily Plays</p>
                 <p className="text-xs font-semibold tracking-tight text-[#534F6E]">Plays per day</p>
@@ -222,7 +222,7 @@ export function CustomPicker({pickerRef, tabs, activeTab, setActiveTab}: {picker
   return (
     <div 
       ref={pickerRef} 
-      className="sticky top-12 z-20 flex px-4 pt-1 pb-2.5 gap-1 border-b border-white/[0.06]"
+      className="sticky top-14 z-20 flex px-4 pt-1 pb-2.5 gap-1 border-b border-white/[0.06]"
       style={{
         background: '#151420',
         // backdropFilter: 'blur(18px)',
@@ -246,23 +246,34 @@ export function CustomPicker({pickerRef, tabs, activeTab, setActiveTab}: {picker
 }
 
 export function StickyHeader({
-  headerRef, largeArtwork, accent, title, artistName
+  headerRef, largeArtwork, accent, title, artistName, navigate
 }: {
   headerRef: RefObject<HTMLDivElement | null>
   largeArtwork: string | null
   accent: string | null
   title: string
   artistName: string
+  navigate: (delta: number) => void
 }) {
   return (
     <div
       ref={headerRef}
-      className="sticky top-0 left-0 right-0 z-30 h-12 pb-2 px-5 flex items-center gap-3 opacity-0 pointer-events-none"
+      className="sticky top-0 left-0 right-0 z-30 h-14 pt-3 pb-2 px-3 flex items-center gap-2 opacity-0 pointer-events-none"
       style={{
         background: '#151420',
         // backdropFilter: 'blur(18px)',
       }}
     >
+      <button
+        onClick={() => navigate(-1)}
+        className="flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full cursor-pointer pointer-events-auto"
+        style={{ background: '#211F35' }}
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M10 3L5 8L10 13" stroke="#9B97B8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
       {largeArtwork ? (
         <img
           src={largeArtwork}
@@ -365,29 +376,29 @@ export function SongDetailView() {
   }, [])
 
   useEffect(() => {
-    if (!id || state?.song) return
+    if (!id) return
     let cancelled = false
     ensureMusicKit().then(music =>
       music.api.music(`/v1/me/library/songs/${id}`)
     ).then(res => {
       if (cancelled) return
       const r = (res.data as any)?.data?.[0]
-      if (!r) return
-      setSong({
+      if (!r) { setLoading(false); return }
+      setSong(prev => ({
         id: r.id,
-        title: r.attributes?.name ?? '',
-        artistName: r.attributes?.artistName ?? '',
+        title: r.attributes?.name ?? prev?.title ?? '',
+        artistName: r.attributes?.artistName ?? prev?.artistName ?? '',
         albumName: r.attributes?.albumName ?? '',
         artwork: artworkUrl(r.attributes?.artwork?.url, 400),
         durationMs: r.attributes?.durationInMillis ?? 0,
         bgColor: r.attributes?.artwork?.bgColor ? `#${r.attributes.artwork.bgColor}` : null,
         textColor1: r.attributes?.artwork?.textColor1 ? `#${r.attributes.artwork.textColor1}` : null,
         genreNames: r.attributes?.genreNames ?? [],
-      })
+      }))
       setLoading(false)
     }).catch(() => setLoading(false))
     return () => { cancelled = true }
-  }, [id, state?.song])
+  }, [id])
 
   if (loading) {
     return (
@@ -414,15 +425,21 @@ export function SongDetailView() {
   return (
     <div ref={containerRef} className="flex-1 flex flex-col">
       {/* Sticky header */}
-      <StickyHeader 
+      <StickyHeader
         headerRef={headerRef}
         largeArtwork={largeArtwork}
         accent={accent}
         title={song.title}
         artistName={song.artistName}
+        navigate={navigate}
       />
       {/* Hero */}
-      <div className="z-10 px-5 pt-0 mt-[-20px] pb-6" style={{ background: '#151420' }}>
+      <div className="z-10 px-5 pt-0 mt-[-32px] pb-6" style={{ background: '#151420' }}>
+        <button onClick={() => navigate(-1)} className="flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full cursor-pointer mb-3" style={{ background: '#211F35' }}>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M10 3L5 8L10 13" stroke="#9B97B8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <div className="flex items-start gap-5">
           {largeArtwork ? (
             <img
@@ -488,7 +505,7 @@ export function SongDetailView() {
 
       {/* Tab content */}
       <div>
-        {activeTab === 'stats' && <StatsTab song={song} uid={uid} accent={accent} />}
+        {activeTab === 'stats' && id && <StatsTab songId={id} uid={uid} accent={accent} durationMs={song.durationMs} genreNames={song.genreNames} />}
         {activeTab === 'lyrics' && <LyricsTab song={song} accent={accent} />}
         {activeTab === 'credits' && <PlaceholderTab label="Credits" />}
       </div>
