@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { AudioOutput } from "./useQueueData";
 import { AudioOutputIcon } from "./ui/AudioOutputIcon";
-import { SkipBackIcon, SkipForwardIcon, PlayIcon, PauseIcon, ShuffleIcon, RepeatIcon, QueueIcon } from "./ui/PlaybackIcons";
+import { SkipBackIcon, SkipForwardIcon, PlayIcon, PauseIcon, ShuffleIcon, RepeatIcon, RepeatOneIcon, QueueIcon } from "./ui/PlaybackIcons";
 
 function hexToRgba(hex: string | null, alpha: number): string {
   if (!hex) return `rgba(255,255,255,${alpha})`
@@ -34,7 +34,7 @@ function getForeground(hex: string | null): { primary: string; secondary: string
   return { primary: '#ffffff', secondary: 'rgba(255,255,255,0.6)', muted: 'rgba(255,255,255,0.25)' }
 }
 
-export function Marquee({ text, className, paused, style }: { text: string; className?: string; paused?: boolean; style?: React.CSSProperties }) {
+export function Marquee({ text, className, paused, style, gapPx }: { text: string; className?: string; paused?: boolean; style?: React.CSSProperties; gapPx?: number }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const measureRef = useRef<HTMLSpanElement>(null)
   const [overflows, setOverflows] = useState(false)
@@ -53,7 +53,7 @@ export function Marquee({ text, className, paused, style }: { text: string; clas
   const duration = Math.max(7, text.length * 0.35 + 2)
 
   return (
-    <div ref={containerRef} className="overflow-hidden relative">
+    <div ref={containerRef} className="overflow-hidden relative" style={{ display: 'flex' }}>
       <span
         ref={measureRef}
         className={`absolute whitespace-nowrap invisible pointer-events-none ${className ?? ''}`}
@@ -68,11 +68,12 @@ export function Marquee({ text, className, paused, style }: { text: string; clas
           style={{
             animation: `marquee ${duration}s linear infinite`,
             animationPlayState: paused ? 'paused' : 'running',
+            verticalAlign: 'top',
             ...style,
           }}
         >
-          <span className="pr-14">{text}</span>
-          <span className="pr-14">{text}</span>
+          <span style={{ paddingRight: gapPx ?? 56 }}>{text}</span>
+          <span style={{ paddingRight: gapPx ?? 56 }}>{text}</span>
         </div>
       ) : (
         <span className={`block truncate ${className ?? ''}`} style={style}>{text}</span>
@@ -146,10 +147,18 @@ export type MiniPlayerProps = {
   isPaused: boolean;
   showQueue: boolean;
   onToggleQueue: () => void;
+  onTogglePlayPause?: () => void;
+  onSkipNext?: () => void;
+  onSkipPrevious?: () => void;
+  onToggleShuffle?: () => void;
+  onCycleRepeat?: () => void;
   onExpand?: () => void;
+  onPiP?: () => void;
   deviceID?: string | null;
   deviceModel?: string | null;
   audioOutput?: AudioOutput | null;
+  shuffleMode?: "songs" | "off";
+  repeatMode?: "none" | "one" | "all";
 }
 
 export const MiniPlayer = React.memo(function MiniPlayer({
@@ -163,10 +172,18 @@ export const MiniPlayer = React.memo(function MiniPlayer({
   isPaused,
   showQueue,
   onToggleQueue,
+  onTogglePlayPause,
+  onSkipNext,
+  onSkipPrevious,
+  onToggleShuffle,
+  onCycleRepeat,
   onExpand,
+  onPiP,
   deviceID,
   deviceModel,
   audioOutput,
+  shuffleMode = "off",
+  repeatMode = "none",
 }: MiniPlayerProps) {
   const fg = getForeground(primaryColor ?? null)
 
@@ -178,10 +195,10 @@ export const MiniPlayer = React.memo(function MiniPlayer({
   return (
     <div
       className="relative rounded-2xl overflow-hidden w-full"
-      style={{ border: `1px solid ${hexToRgba(primaryColor ?? null, 0.5)}`, cursor: onExpand ? 'pointer' : 'default', background: 'rgba(21,20,32,0.92)', boxShadow: '0 8px 32px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3)' }}
+      style={{ border: `1px solid ${primaryColor ? hexToRgba(primaryColor, 0.65) : '#2E2B46'}`, cursor: onExpand ? 'pointer' : 'default', background: 'rgba(28,26,44,0.97)', boxShadow: '0 8px 32px rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.4)' }}
       onClick={onExpand}
     >
-      <div className="absolute inset-0 transition-colors duration-700" style={{ background: hexToRgba(primaryColor ?? null, 0.08) }} />
+      <div className="absolute inset-0 transition-colors duration-700" style={{ background: hexToRgba(primaryColor ?? null, 0.13) }} />
 
       <div className="relative px-0 pt-0 pb-0 flex flex-col gap-2">
         {/* Device name */}
@@ -211,12 +228,50 @@ export const MiniPlayer = React.memo(function MiniPlayer({
           </div>
 
           {/* Player controls */}
-          <div className="flex-shrink-0 flex items-center gap-5 opacity-30 cursor-not-allowed" style={{ color: fg.primary }}>
-            <ShuffleIcon size={14} />
-            <SkipBackIcon size={16} />
-            {isPaused ? <PlayIcon size={18} /> : <PauseIcon size={18} />}
-            <SkipForwardIcon size={16} />
-            <RepeatIcon size={14} />
+          <div className="flex-shrink-0 flex items-center gap-5 cursor-not-allowed" style={{ color: fg.primary }}>
+            {onToggleShuffle ? (
+              <button onClick={e => { e.stopPropagation(); onToggleShuffle() }} className="inline-flex items-center justify-center rounded-full px-2 py-1 -mr-1 cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60" style={shuffleMode === "songs" ? { background: hexToRgba(fg.primary, 0.15), boxShadow: `0 0 0 1px ${hexToRgba(fg.primary, 0.35)}` } : {}} aria-label="Toggle shuffle">
+                <ShuffleIcon size={14} style={{ opacity: shuffleMode === "songs" ? 1 : 0.3 }} />
+              </button>
+            ) : (
+              <span className="inline-flex items-center justify-center rounded-full px-2 py-1 -mr-1" style={shuffleMode === "songs" ? { background: hexToRgba(fg.primary, 0.15), boxShadow: `0 0 0 1px ${hexToRgba(fg.primary, 0.35)}` } : {}}>
+                <ShuffleIcon size={14} style={{ opacity: shuffleMode === "songs" ? 1 : 0.3 }} />
+              </span>
+            )}
+            {onSkipPrevious ? (
+              <button onClick={e => { e.stopPropagation(); onSkipPrevious() }} className="inline-flex cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60" aria-label="Skip back">
+                <SkipBackIcon size={16} />
+              </button>
+            ) : (
+              <SkipBackIcon size={16} style={{ opacity: 0.3 }} />
+            )}
+            {onTogglePlayPause ? (
+              <button
+                onClick={e => { e.stopPropagation(); onTogglePlayPause() }}
+                className="inline-flex cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60"
+                aria-label={isPaused ? "Play" : "Pause"}
+              >
+                {isPaused ? <PlayIcon size={18} /> : <PauseIcon size={18} />}
+              </button>
+            ) : (
+              isPaused ? <PlayIcon size={18} style={{ opacity: 0.3 }} /> : <PauseIcon size={18} style={{ opacity: 0.3 }} />
+            )}
+            {onSkipNext ? (
+              <button onClick={e => { e.stopPropagation(); onSkipNext() }} className="inline-flex cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60" aria-label="Skip forward">
+                <SkipForwardIcon size={16} />
+              </button>
+            ) : (
+              <SkipForwardIcon size={16} style={{ opacity: 0.3 }} />
+            )}
+            {onCycleRepeat ? (
+              <button onClick={e => { e.stopPropagation(); onCycleRepeat() }} className="inline-flex items-center justify-center rounded-full px-2 py-1 -ml-1 cursor-pointer transition-opacity duration-150 hover:opacity-80 active:opacity-60" style={repeatMode !== "none" ? { background: hexToRgba(fg.primary, 0.15), boxShadow: `0 0 0 1px ${hexToRgba(fg.primary, 0.35)}` } : {}} aria-label="Cycle repeat">
+                {repeatMode === "one" ? <RepeatOneIcon size={14} /> : <RepeatIcon size={14} style={{ opacity: repeatMode === "all" ? 1 : 0.3 }} />}
+              </button>
+            ) : (
+              <span className="inline-flex items-center justify-center rounded-full px-2 py-1 -ml-1" style={repeatMode !== "none" ? { background: hexToRgba(fg.primary, 0.15), boxShadow: `0 0 0 1px ${hexToRgba(fg.primary, 0.35)}` } : {}}>
+                {repeatMode === "one" ? <RepeatOneIcon size={14} /> : <RepeatIcon size={14} style={{ opacity: repeatMode === "all" ? 1 : 0.3 }} />}
+              </span>
+            )}
           </div>
 
           <button disabled className="ml-2 flex-shrink-0 inline-flex items-center justify-center cursor-not-allowed opacity-40">
@@ -234,10 +289,24 @@ export const MiniPlayer = React.memo(function MiniPlayer({
           >
             <QueueIcon size={18} />
           </button>
+
+          {onPiP && (
+            <button
+              onClick={e => { e.stopPropagation(); onPiP() }}
+              className="flex-shrink-0 inline-flex items-center justify-center p-1.5 rounded-lg transition-all duration-200 cursor-pointer"
+              style={{ color: fg.primary, opacity: 0.7 }}
+              aria-label="Open mini player"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="3" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+                <rect x="8.5" y="7.5" width="6" height="4.5" rx="1" fill="currentColor" />
+              </svg>
+            </button>
+          )}
         </div>
 
         {/* Progress bar — full width at bottom */}
-        <ProgressBar playbackTimeRef={playbackTimeRef} isPausedRef={isPausedRef} duration={duration} className="-mx-4" color={fg.primary} muted={fg.muted} />
+        <ProgressBar playbackTimeRef={playbackTimeRef} isPausedRef={isPausedRef} duration={duration} className="-mx-4 cursor-not-allowed" color={fg.primary} muted={fg.muted} />
 
       </div>
     </div>
@@ -253,5 +322,13 @@ export const MiniPlayer = React.memo(function MiniPlayer({
   prev.duration === next.duration &&
   prev.deviceID === next.deviceID &&
   prev.deviceModel === next.deviceModel &&
-  prev.audioOutput === next.audioOutput
+  prev.audioOutput === next.audioOutput &&
+  prev.shuffleMode === next.shuffleMode &&
+  prev.repeatMode === next.repeatMode &&
+  prev.onPiP === next.onPiP &&
+  prev.onTogglePlayPause === next.onTogglePlayPause &&
+  prev.onSkipNext === next.onSkipNext &&
+  prev.onSkipPrevious === next.onSkipPrevious &&
+  prev.onToggleShuffle === next.onToggleShuffle &&
+  prev.onCycleRepeat === next.onCycleRepeat
 )
