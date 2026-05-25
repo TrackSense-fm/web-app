@@ -19,6 +19,7 @@ import { GenresView } from './views/dashboard/GenresView.tsx'
 import { AccountView } from './views/dashboard/AccountView.tsx'
 import { LibraryView } from './views/dashboard/LibraryView.tsx'
 import { SongDetailView } from './views/dashboard/SongDetailView.tsx'
+import { CatalogSongView } from './views/dashboard/CatalogSongView.tsx'
 import { AlbumDetailView } from './views/dashboard/AlbumDetailView.tsx'
 import { PlaylistDetailView } from './views/dashboard/PlaylistDetailView.tsx'
 
@@ -31,6 +32,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="stats" element={<StatsView />} />
           <Route path="songs" element={<SongsView />} />
           <Route path="songs/i/:id" element={<SongDetailView />} />
+          <Route path="songs/c/:id" element={<CatalogSongView />} />
           <Route path="albums" element={<AlbumsView />} />
           <Route path="albums/l/:id" element={<AlbumDetailView />} />
           <Route path="playlists/p/:id" element={<PlaylistDetailView />} />
