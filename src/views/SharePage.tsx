@@ -7,6 +7,8 @@ import { QueueItem } from '../components/QueueView'
 import { MiniPlayer } from '../components/MiniPlayer'
 import { FullPlayer } from '../components/FullPlayer'
 import { useQueueData } from '../components/useQueueData'
+import { usePiP } from '../components/usePiP'
+import { PiPPlayer } from '../components/PiPPlayer'
 
 const VALIDATE_URL = import.meta.env.VITE_VALIDATE_CODE_URL as string
 
@@ -25,7 +27,33 @@ export default function SharePage() {
   const [showQueue, setShowQueue] = useState(false)
   const [showFullPlayer, setShowFullPlayer] = useState(false)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
-  const { loading: queueLoading, currentSong, upcoming, artwork, primaryColor, isPaused, playbackTime, audioOutput } = useQueueData(data?.ownerUID ?? '')
+  const { loading: queueLoading, currentSong, upcoming, artwork, artworkDataUrl, primaryColor, textColor, isPaused, playbackTime, audioOutput, deviceModel, deviceID, shuffleMode, repeatMode } = useQueueData(data?.ownerUID ?? '')
+
+  const { isSupported: pipSupported, isOpen: pipOpen, open: openPiP, update: updatePiP } = usePiP()
+
+  const pipElement = currentSong ? (
+    <PiPPlayer
+      title={currentSong.title}
+      artistName={currentSong.artistName}
+      artwork={artworkDataUrl ?? artwork}
+      playbackTime={playbackTime}
+      isPaused={isPaused}
+      duration={currentSong.durationSeconds}
+      primaryColor={primaryColor}
+      textColor={textColor}
+      shuffleMode={shuffleMode}
+      repeatMode={repeatMode}
+      audioOutput={audioOutput}
+      deviceModel={deviceModel}
+      deviceID={deviceID}
+    />
+  ) : null
+
+  useEffect(() => {
+    if (pipOpen && pipElement) updatePiP(pipElement)
+  }, [pipOpen, currentSong?.title, currentSong?.artistName, artworkDataUrl, artwork, playbackTime, isPaused, primaryColor, currentSong?.durationSeconds, shuffleMode, repeatMode])
+
+  const handlePiP = () => { if (pipElement) openPiP(pipElement) }
 
   useEffect(() => {
     if (!data?.ownerUID) return
@@ -171,11 +199,14 @@ export default function SharePage() {
                           showQueue={false}
                           onToggleQueue={() => {}}
                           onExpand={() => setShowFullPlayer(f => !f)}
+                          onPiP={pipSupported ? handlePiP : undefined}
+                          shuffleMode={shuffleMode}
+                          repeatMode={repeatMode}
                         />
                       </div>
                     </div>
                   ) : (
-                    <p className="text-[11px] text-center text-[#3E3B56] py-4">Nothing playing</p>
+                    <p className="text-[11px] text-center text-[#6B6784] py-4">Nothing playing</p>
                   )
                 )}
 
@@ -215,13 +246,16 @@ export default function SharePage() {
                             showQueue={showQueue}
                             onToggleQueue={() => { setShowQueue(q => !q); setShowFullPlayer(false) }}
                             onExpand={() => { setShowFullPlayer(f => !f); setShowQueue(false) }}
+                            onPiP={pipSupported ? handlePiP : undefined}
+                            shuffleMode={shuffleMode}
+                            repeatMode={repeatMode}
                           />
                         </div>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center gap-2 py-20 text-center">
-                        <p className="text-[9px] font-semibold uppercase tracking-tight text-[#3E3B56]">Nothing playing</p>
-                        <p className="text-[11px] text-[#2E2C42] mt-0.5">Start playing something in TrackSense to see your queue here.</p>
+                        <p className="text-[9px] font-semibold uppercase tracking-tight text-[#6B6784]">Nothing playing</p>
+                        <p className="text-[11px] text-[#534F6E] mt-0.5">Start playing something in TrackSense to see your queue here.</p>
                       </div>
                     )
                   ) : (
@@ -264,7 +298,7 @@ export default function SharePage() {
                   <ul className="flex flex-col overflow-y-auto list-none p-0 m-0">
                     {upcoming.map((song, i) => (
                       <li key={i} className="flex-shrink-0">
-                        <QueueItem title={song.title} artistName={song.artistName} index={i} />
+                        <QueueItem title={song.title} artistName={song.artistName} index={i} artwork={song.artwork} />
                       </li>
                     ))}
                   </ul>
@@ -322,7 +356,10 @@ export default function SharePage() {
             duration={currentSong.durationSeconds}
             isPaused={isPaused}
             onClose={() => setShowFullPlayer(false)}
+            onPiP={pipSupported ? handlePiP : undefined}
             audioOutput={audioOutput}
+            shuffleMode={shuffleMode}
+            repeatMode={repeatMode}
           />
         )}
       </div>
