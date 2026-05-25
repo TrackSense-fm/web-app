@@ -10,6 +10,8 @@ import { QueueItem } from '../../components/QueueView'
 import { MiniPlayer } from '../../components/MiniPlayer'
 import { FullPlayer } from '../../components/FullPlayer'
 import { useQueueData } from '../../components/useQueueData'
+import { usePiP } from '../../components/usePiP'
+import { PiPPlayer } from '../../components/PiPPlayer'
 import { type Stats, type DashboardContext } from './shared'
 
 function SidebarNavItem({ to, label, icon }: { to: string; label: string; icon: React.ReactNode }) {
@@ -20,8 +22,8 @@ function SidebarNavItem({ to, label, icon }: { to: string; label: string; icon: 
         [
           'relative w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm tracking-tight transition-all duration-150 select-none',
           isActive
-            ? 'bg-white/[0.07] text-white font-semibold'
-            : 'font-normal text-[#9B97B8] hover:text-[#E8E4FF] hover:bg-white/[0.04]',
+            ? 'bg-white/[0.10] text-white font-semibold'
+            : 'font-normal text-[#9B97B8] hover:text-[#E8E4FF] hover:bg-white/[0.06]',
         ].join(' ')
       }
     >
@@ -190,7 +192,40 @@ export default function DashboardPage() {
     return () => { cancelled = true }
   }, [appleMusicConnected])
 
-  const { currentSong, upcoming, artwork, primaryColor, textColor, isPaused, playbackTime, deviceID, deviceModel, audioOutput } = useQueueData(user?.uid ?? '')
+  const { currentSong, upcoming, artwork, artworkDataUrl, primaryColor, textColor, isPaused, playbackTime, deviceID, deviceModel, audioOutput, shuffleMode, repeatMode, togglePlayPause, skipNext, skipPrevious, toggleShuffle, cycleRepeat } = useQueueData(user?.uid ?? '')
+
+  const { isSupported: pipSupported, isOpen: pipOpen, open: openPiP, update: updatePiP } = usePiP()
+
+  const pipElement = currentSong ? (
+    <PiPPlayer
+      title={currentSong.title}
+      artistName={currentSong.artistName}
+      artwork={artworkDataUrl ?? artwork}
+      playbackTime={playbackTime}
+      isPaused={isPaused}
+      duration={currentSong.durationSeconds}
+      primaryColor={primaryColor}
+      textColor={textColor}
+      shuffleMode={shuffleMode}
+      repeatMode={repeatMode}
+      onTogglePlayPause={togglePlayPause}
+      onSkipNext={skipNext}
+      onSkipPrevious={skipPrevious}
+      onToggleShuffle={toggleShuffle}
+      onCycleRepeat={cycleRepeat}
+      audioOutput={audioOutput}
+      deviceModel={deviceModel}
+      deviceID={deviceID}
+    />
+  ) : null
+
+  useEffect(() => {
+    if (pipOpen && pipElement) updatePiP(pipElement)
+  }, [pipOpen, currentSong?.title, currentSong?.artistName, artworkDataUrl, artwork, playbackTime, isPaused, primaryColor, currentSong?.durationSeconds, shuffleMode, repeatMode])
+
+  const handlePiP = () => {
+    if (pipElement) openPiP(pipElement)
+  }
 
   useEffect(() => {
     if (!showQueue) { setQueueScrolledPast(false); return }
@@ -224,7 +259,7 @@ export default function DashboardPage() {
     <div className="h-screen bg-[#151420] flex overflow-hidden">
 
       {/* Left nav sidebar */}
-      <div className="hidden md:flex w-[240px] flex-shrink-0 flex-col rounded-xl ml-3 my-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.10)' }}>
+      <div className="hidden md:flex w-[240px] flex-shrink-0 flex-col rounded-xl ml-3 my-3" style={{ background: '#1C1A2B', border: '1px solid rgba(255,255,255,0.18)' }}>
 
         {/* Logo */}
         <div className="flex items-center gap-1.5 px-5 pt-4 pb-3 flex-shrink-0">
@@ -234,20 +269,22 @@ export default function DashboardPage() {
 
         {/* Nav items + Playlists — all scroll together */}
         <div className="flex-1 min-h-0 overflow-y-auto px-3 flex flex-col gap-0.5 pb-2">
-          {NAV_ITEMS.map((item, i) => (
-            <div key={item.to} className="animate-slide-left" style={{ animationDelay: `${i * 30}ms` }}>
-              <SidebarNavItem to={item.to} label={item.label} icon={item.icon} />
-            </div>
-          ))}
+          <div className="pb-4 flex flex-col gap-0.5">
+            {NAV_ITEMS.map((item, i) => (
+              <div key={item.to} className="animate-slide-left" style={{ animationDelay: `${i * 30}ms` }}>
+                <SidebarNavItem to={item.to} label={item.label} icon={item.icon} />
+              </div>
+            ))}
+          </div>
 
           {playlists.length > 0 && (
             <>
-              <span className="text-[10px] font-semibold uppercase tracking-tight text-[#534F6E] px-3 pt-4 pb-1">Playlists</span>
+              <span className="sticky top-0 z-10 text-sm font-semibold tracking-tight text-[#9B97B8] px-3 pt-0 pb-1 block" style={{ background: '#1C1A2B' }}>Playlists</span>
               {playlists.map(p => (
                 <button
                   key={p.id}
                   onClick={() => navigate(`/playlists/p/${p.id.slice(2)}`, { state: { playlist: { id: p.id, name: p.name, curatorName: p.curatorName, artwork: p.artworkLarge, bgColor: p.bgColor, textColor1: p.textColor1 } } })}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition-all duration-150 hover:bg-white/[0.04] cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition-all duration-150 hover:bg-white/[0.06] cursor-pointer"
                 >
                   {p.artwork ? (
                     <img src={p.artwork} alt="" className="w-5 h-5 rounded-sm object-cover flex-shrink-0" />
@@ -285,7 +322,7 @@ export default function DashboardPage() {
             className={({ isActive }) =>
               [
                 'relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150',
-                isActive ? 'bg-white/[0.07]' : 'hover:bg-white/[0.03]',
+                isActive ? 'bg-white/[0.10]' : 'hover:bg-white/[0.05]',
               ].join(' ')
             }
           >
@@ -305,7 +342,7 @@ export default function DashboardPage() {
                   {user.displayName ?? 'Account'}
                 </span>
                 {username && (
-                  <span className="text-[11px] tracking-tight text-[#6B6784] truncate leading-snug">
+                  <span className="text-[11px] tracking-tight text-[#9B97B8] truncate leading-snug">
                     @{username}
                   </span>
                 )}
@@ -352,10 +389,18 @@ export default function DashboardPage() {
                 isPaused={isPaused}
                 showQueue={showQueue}
                 onToggleQueue={() => { setShowQueue(q => !q); setQueueSource('miniplayer') }}
+                onTogglePlayPause={togglePlayPause}
+                onSkipNext={skipNext}
+                onSkipPrevious={skipPrevious}
+                onToggleShuffle={toggleShuffle}
+                onCycleRepeat={cycleRepeat}
                 onExpand={() => setShowFullPlayer(f => !f)}
+                onPiP={pipSupported ? handlePiP : undefined}
                 deviceID={deviceID}
                 deviceModel={deviceModel}
                 audioOutput={audioOutput}
+                shuffleMode={shuffleMode}
+                repeatMode={repeatMode}
               />
             </div>
           </div>
@@ -381,10 +426,18 @@ export default function DashboardPage() {
                 isPaused={isPaused}
                 showQueue={false}
                 onToggleQueue={() => {}}
+                onTogglePlayPause={togglePlayPause}
+                onSkipNext={skipNext}
+                onSkipPrevious={skipPrevious}
+                onToggleShuffle={toggleShuffle}
+                onCycleRepeat={cycleRepeat}
                 onExpand={() => setShowFullPlayer(f => !f)}
+                onPiP={pipSupported ? handlePiP : undefined}
                 deviceID={deviceID}
                 deviceModel={deviceModel}
                 audioOutput={audioOutput}
+                shuffleMode={shuffleMode}
+                repeatMode={repeatMode}
               />
             </div>
           </div>
@@ -397,7 +450,7 @@ export default function DashboardPage() {
         className="hidden md:flex flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out"
         style={{ width: showFullPlayer ? '344px' : '0px' }}
       >
-        <div className="w-[320px] flex flex-col h-[calc(100%-24px)] flex-shrink-0 rounded-xl overflow-hidden m-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.10)' }}>
+        <div className="w-[320px] flex flex-col h-[calc(100%-24px)] flex-shrink-0 rounded-xl overflow-hidden m-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.14)' }}>
           {currentSong && (
             <FullPlayer
               title={currentSong.title}
@@ -408,14 +461,22 @@ export default function DashboardPage() {
               playbackTime={playbackTime}
               duration={currentSong.durationSeconds}
               isPaused={isPaused}
+              onTogglePlayPause={togglePlayPause}
+              onSkipNext={skipNext}
+              onSkipPrevious={skipPrevious}
+              onToggleShuffle={toggleShuffle}
+              onCycleRepeat={cycleRepeat}
               showQueue={showQueue}
               onToggleQueue={() => { setShowFullPlayer(false); setShowQueue(true); setShowLyrics(false); setQueueSource('fullplayer') }}
               showLyrics={showLyrics}
               onToggleLyrics={() => { setShowLyrics(l => !l); setShowQueue(false) }}
               onClose={() => setShowFullPlayer(false)}
+              onPiP={pipSupported ? handlePiP : undefined}
               audioOutput={audioOutput}
               deviceModel={deviceModel}
               deviceID={deviceID}
+              shuffleMode={shuffleMode}
+              repeatMode={repeatMode}
             />
           )}
         </div>
@@ -426,7 +487,7 @@ export default function DashboardPage() {
         className="hidden md:flex flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out"
         style={{ width: showQueue ? '344px' : '0px' }}
       >
-        <div className="w-[320px] flex flex-col h-[calc(100%-24px)] px-5 pt-5 pb-8 flex-shrink-0 rounded-xl m-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.10)' }}>
+        <div className="w-[320px] flex flex-col h-[calc(100%-24px)] px-5 pt-5 pb-8 flex-shrink-0 rounded-xl m-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.14)' }}>
           {/* Fixed header */}
           <div className="flex-shrink-0 flex items-center justify-between px-2 mb-2">
             <span className="text-base font-bold tracking-tight text-[#E8E4FF] transition-all duration-200">
@@ -468,7 +529,7 @@ export default function DashboardPage() {
             <ul className="flex flex-col list-none p-0 m-0">
               {upcoming.map((song, i) => (
                 <li key={i} className="flex-shrink-0">
-                  <QueueItem title={song.title} artistName={song.artistName} index={i} />
+                  <QueueItem title={song.title} artistName={song.artistName} index={i} artwork={song.artwork} />
                 </li>
               ))}
             </ul>
@@ -481,7 +542,7 @@ export default function DashboardPage() {
         className="hidden md:flex flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out"
         style={{ width: showLyrics ? '344px' : '0px' }}
       >
-        <div className="w-[320px] flex flex-col h-[calc(100%-24px)] px-5 pt-5 pb-8 flex-shrink-0 rounded-xl m-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.10)' }}>
+        <div className="w-[320px] flex flex-col h-[calc(100%-24px)] px-5 pt-5 pb-8 flex-shrink-0 rounded-xl m-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.14)' }}>
           <div className="flex-shrink-0 flex items-center justify-between px-2 mb-2">
             <span className="text-base font-bold tracking-tight text-[#E8E4FF]">Lyrics</span>
             <button
@@ -509,7 +570,7 @@ export default function DashboardPage() {
         >
           <div
             className="relative w-[340px] rounded-2xl p-6 flex flex-col gap-5"
-            style={{ background: '#1A1828', border: '1px solid rgba(255,255,255,0.10)' }}
+            style={{ background: '#1A1828', border: '1px solid rgba(255,255,255,0.14)' }}
             onClick={e => e.stopPropagation()}
           >
             {/* Close */}
