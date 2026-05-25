@@ -6,16 +6,22 @@ export function QueueItem({
   title,
   artistName,
   index,
+  artwork,
 }: {
   title: string
   artistName: string
   index: number
+  artwork?: string | null
 }) {
   return (
-    <div className="flex items-center gap-4 px-2 py-3 rounded-lg hover:bg-white/[0.025] transition-colors duration-150 group border-b border-[#18172A]/60 last:border-0">
-      <span className="w-5 flex-shrink-0 text-right text-xs font-medium tabular-nums text-[#6B6784] group-hover:text-[#9B97B8] transition-colors">
-        {index + 1}
-      </span>
+    <div className="flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-white/[0.025] transition-colors duration-150 group border-b border-[#18172A]/60 last:border-0">
+      {artwork ? (
+        <img src={artwork} alt="" className="w-7 h-7 rounded-md object-cover flex-shrink-0" />
+      ) : (
+        <span className="w-7 flex-shrink-0 text-right text-xs font-medium tabular-nums text-[#6B6784] group-hover:text-[#9B97B8] transition-colors">
+          {index + 1}
+        </span>
+      )}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold tracking-tight text-[#E8E4FF] truncate">{title}</p>
         <p className="text-xs tracking-tight text-[#9B97B8] mt-0.5 truncate">{artistName}</p>
@@ -42,7 +48,7 @@ function LoadingSkeleton() {
 }
 
 export default function QueueView({ ownerId }: { ownerId: string }) {
-  const { loading, currentSong, artwork, primaryColor, textColor, isPaused, playbackTime, deviceID, deviceModel, audioOutput } = useQueueData(ownerId)
+  const { loading, currentSong, artwork, primaryColor, textColor, isPaused, playbackTime, deviceID, deviceModel, audioOutput, shuffleMode, repeatMode } = useQueueData(ownerId)
   const [showQueue, setShowQueue] = useState(false)
 
   if (loading) return <div className="animate-fade-in w-full md:flex-1 md:min-h-0"><LoadingSkeleton /></div>
@@ -50,8 +56,8 @@ export default function QueueView({ ownerId }: { ownerId: string }) {
   if (!currentSong) {
     return (
       <div className="flex flex-col items-center gap-2 py-8 text-center">
-        <p className="text-[9px] font-semibold uppercase tracking-tight text-[#3E3B56]">Nothing playing</p>
-        <p className="text-[11px] text-[#2E2C42] mt-0.5">Start playing something in TrackSense to see your queue here.</p>
+        <p className="text-[9px] font-semibold uppercase tracking-tight text-[#6B6784]">Nothing playing</p>
+        <p className="text-[11px] text-[#534F6E] mt-0.5">Start playing something in TrackSense to see your queue here.</p>
       </div>
     )
   }
@@ -73,6 +79,8 @@ export default function QueueView({ ownerId }: { ownerId: string }) {
           deviceID={deviceID}
           deviceModel={deviceModel}
           audioOutput={audioOutput}
+          shuffleMode={shuffleMode}
+          repeatMode={repeatMode}
         />
       </div>
     </div>
