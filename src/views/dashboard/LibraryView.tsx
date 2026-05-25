@@ -76,8 +76,9 @@ function NotConnected() {
 
 function parseSong(r: MKResource): Song {
   const a = r.attributes
+  const libraryId = (r as any).relationships?.library?.data?.[0]?.id as string | undefined
   return {
-    id: r.id,
+    id: libraryId ?? r.id,
     title: a.name as string,
     artistName: a.artistName as string,
     artwork: artworkUrl((a.artwork as { url?: string } | undefined)?.url, 64),
@@ -139,7 +140,7 @@ export function LibraryView() {
         const music = await ensureMusicKit()
 
         const [songsRes, albumsRes, playlistsRes] = await Promise.all([
-          music.api.music('/v1/me/recent/played/tracks', { limit: 6 }),
+          music.api.music('/v1/me/recent/played/tracks', { limit: 6, include: 'library' }),
           music.api.music('/v1/me/recent/played', { limit: 8, types: 'library-albums' }),
           music.api.music('/v1/me/recent/played', { limit: 8, types: 'library-playlists' }),
         ])
