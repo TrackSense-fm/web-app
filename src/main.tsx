@@ -7,9 +7,9 @@ function DefaultRedirect() {
   return <Navigate to={appleMusicLinked ? 'library' : 'stats'} replace />
 }
 import './index.css'
-import App from './views/App.tsx'
+// import App from './views/App.tsx'
 import AuthPage from './views/AuthPage.tsx'
-import SharePage from './views/SharePage.tsx'
+// import SharePage from './views/SharePage.tsx'
 import DashboardPage from './views/dashboard/DashboardPage.tsx'
 import { StatsView } from './views/dashboard/StatsView.tsx'
 import { SongsView } from './views/dashboard/SongsView.tsx'
@@ -42,8 +42,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="account" element={<AccountView />} />
         </Route>
         <Route path="/auth" element={<AuthPage />} />
-        <Route path="/share" element={<App />} />
-        <Route path="/share/:code" element={<SharePage />} />
+        {/* <Route path="/share" element={<App />} /> */}
+        {/* <Route path="/share/:code" element={<SharePage />} /> */}
       </Routes>
     </BrowserRouter>
   </StrictMode>,
