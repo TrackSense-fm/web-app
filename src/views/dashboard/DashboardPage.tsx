@@ -303,17 +303,17 @@ export default function DashboardPage() {
           {!appleMusicConnected && (
             <button
               onClick={() => setShowAppleMusicModal(true)}
-              className="w-full mx-2 mb-3 rounded-lg px-3 py-2.5 flex items-center gap-2.5 cursor-pointer transition-all duration-150 hover:brightness-110"
-              style={{ background: 'rgba(252,60,68,0.08)', border: '1px solid rgba(252,60,68,0.18)' }}
+              className="w-full mb-3 rounded-xl px-4 py-3 flex items-center justify-between cursor-pointer transition-all duration-150 group"
+              style={{ background: 'rgba(252,60,68,0.1)', border: '1px solid rgba(252,60,68,0.22)' }}
             >
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0">
-                <path d="M10.5 2.333A3.5 3.5 0 0 1 13.417 7 3.5 3.5 0 0 1 10.5 11.667" stroke="#FC3C44" strokeWidth="1.25" strokeLinecap="round" />
-                <path d="M7 4.667 9.333 7 7 9.333" stroke="#FC3C44" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M9.333 7H.583" stroke="#FC3C44" strokeWidth="1.25" strokeLinecap="round" />
+              <div className="flex flex-col items-start gap-0.5">
+                <span className="text-[11px] font-bold tracking-tight" style={{ color: '#FC3C44' }}>Link Apple Music</span>
+                <span className="text-[10px] font-normal" style={{ color: 'rgba(252,60,68,0.55)' }}>Unlock library features</span>
+              </div>
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none" className="flex-shrink-0 opacity-60 group-hover:opacity-100 transition-opacity">
+                <path d="M7 4.667 9.333 7 7 9.333" stroke="#FC3C44" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M9.333 7H.583" stroke="#FC3C44" strokeWidth="1.4" strokeLinecap="round" />
               </svg>
-              <span className="text-[11px] font-semibold tracking-tight leading-snug" style={{ color: '#FC3C44' }}>
-                Link Apple Music
-              </span>
             </button>
           )}
           {/* <div className="mx-2 mb-3 h-px bg-[#18172A]" /> */}
