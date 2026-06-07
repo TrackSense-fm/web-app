@@ -116,7 +116,7 @@ export function PiPPlayer({
 
       <AnimatedProgress playbackTime={playbackTime} isPaused={isPaused} duration={duration} color={accent} />
 
-      <img src={logoImg} alt="TrackSense" style={{ position: 'absolute', top: 12, right: 16, width: 20, height: 20, opacity: 1, objectFit: 'contain' }} />
+      <img src={logoImg} alt="TrackSense.fm" style={{ position: 'absolute', top: 12, right: 16, width: 20, height: 20, opacity: 1, objectFit: 'contain' }} />
 
       {/* Controls row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: accent, marginTop: 5, marginBottom: 4, paddingLeft: 8, paddingRight: 8 }}>
