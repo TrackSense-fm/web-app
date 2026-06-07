@@ -14,17 +14,17 @@ export function QueueItem({
   artwork?: string | null
 }) {
   return (
-    <div className="flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-white/[0.025] transition-colors duration-150 group border-b border-[#18172A]/60 last:border-0">
+    <div className="flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-white/[0.04] transition-colors duration-150 group">
       {artwork ? (
         <img src={artwork} alt="" className="w-7 h-7 rounded-md object-cover flex-shrink-0" />
       ) : (
-        <span className="w-7 flex-shrink-0 text-right text-xs font-medium tabular-nums text-[#6B6784] group-hover:text-[#9B97B8] transition-colors">
+        <span className="w-7 flex-shrink-0 text-right text-xs font-medium tabular-nums text-[#9B97B8] group-hover:text-[#C8C4E0] transition-colors">
           {index + 1}
         </span>
       )}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold tracking-tight text-[#E8E4FF] truncate">{title}</p>
-        <p className="text-xs tracking-tight text-[#9B97B8] mt-0.5 truncate">{artistName}</p>
+        <p className="text-xs tracking-tight text-[#ABA7C4] mt-0.5 truncate">{artistName}</p>
       </div>
     </div>
   )
@@ -56,8 +56,8 @@ export default function QueueView({ ownerId }: { ownerId: string }) {
   if (!currentSong) {
     return (
       <div className="flex flex-col items-center gap-2 py-8 text-center">
-        <p className="text-[9px] font-semibold uppercase tracking-tight text-[#6B6784]">Nothing playing</p>
-        <p className="text-[11px] text-[#534F6E] mt-0.5">Start playing something in TrackSense to see your queue here.</p>
+        <p className="text-[9px] font-semibold uppercase tracking-tight text-[#9B97B8]">Nothing playing</p>
+        <p className="text-[11px] text-[#6B6784] mt-0.5">Start playing something in TrackSense.fm to see your queue here.</p>
       </div>
     )
   }
