@@ -1,4 +1,10 @@
 import React, { useEffect, useState } from 'react'
+import ChartBarIcon from '../../assets/sidebar-icons/chart.bar.xaxis.svg?react'
+import MusicNoteIcon from '../../assets/sidebar-icons/music.note.svg?react'
+import MusicNoteStackIcon from '../../assets/sidebar-icons/music.note.square.stack.svg?react'
+import MusicNoteHouseIcon from '../../assets/sidebar-icons/music.note.house.svg?react'
+import PersonIcon from '../../assets/sidebar-icons/person.svg?react'
+import SquareStackIcon from '../../assets/sidebar-icons/square.stack.svg?react'
 import { ensureMusicKit } from '../../lib/musickit'
 import lockupImg from '../../assets/lockup-white.png'
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
@@ -20,15 +26,15 @@ function SidebarNavItem({ to, label, icon }: { to: string; label: string; icon: 
       to={to}
       className={({ isActive }) =>
         [
-          'relative w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm tracking-tight transition-all duration-150 select-none',
+          'relative w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] tracking-tight transition-all duration-150 select-none',
           isActive
-            ? 'bg-white/[0.10] text-white font-semibold'
+            ? 'bg-white/[0.07] text-white font-bold'
             : 'font-normal text-[#9B97B8] hover:text-[#E8E4FF] hover:bg-white/[0.06]',
         ].join(' ')
       }
     >
       <>
-        <span className="flex-shrink-0 w-[15px] h-[15px] ml-1">{icon}</span>
+        <span className="flex-shrink-0 w-[15px] h-[15px] ml-1 [&>svg]:h-full [&>svg]:w-full">{icon}</span>
         {label}
       </>
 
@@ -37,67 +43,12 @@ function SidebarNavItem({ to, label, icon }: { to: string; label: string; icon: 
 }
 
 const NAV_ITEMS = [
-  {
-    to: '/library',
-    label: 'Library',
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M2 3h12M2 6h8M2 9h10M2 12h6" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    to: '/stats',
-    label: 'Stats',
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <rect x="1" y="1" width="6" height="6" rx="1.5" />
-        <rect x="9" y="1" width="6" height="6" rx="1.5" />
-        <rect x="1" y="9" width="6" height="6" rx="1.5" />
-        <rect x="9" y="9" width="6" height="6" rx="1.5" />
-      </svg>
-    ),
-  },
-  {
-    to: '/songs',
-    label: 'Songs',
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="5" cy="12" r="2" />
-        <circle cx="12" cy="10" r="2" />
-        <path d="M7 12V4l7-2v8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    to: '/albums',
-    label: 'Albums',
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="8" cy="8" r="6.5" />
-        <circle cx="8" cy="8" r="2" />
-      </svg>
-    ),
-  },
-  {
-    to: '/artists',
-    label: 'Artists',
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="8" cy="5" r="2.5" />
-        <path d="M2.5 14c0-3.038 2.462-5.5 5.5-5.5s5.5 2.462 5.5 5.5" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    to: '/genres',
-    label: 'Genres',
-    icon: (
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M2 4h12M4 8h8M6 12h4" strokeLinecap="round" />
-      </svg>
-    ),
-  },
+  { to: '/library', label: 'Library', icon: <MusicNoteStackIcon /> },
+  { to: '/stats',   label: 'Stats',   icon: <ChartBarIcon /> },
+  { to: '/songs',   label: 'Songs',   icon: <MusicNoteIcon /> },
+  { to: '/albums',  label: 'Albums',  icon: <SquareStackIcon /> },
+  { to: '/artists', label: 'Artists', icon: <PersonIcon /> },
+  { to: '/genres',  label: 'Genres',  icon: <MusicNoteHouseIcon /> },
 ]
 
 export default function DashboardPage() {
