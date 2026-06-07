@@ -95,7 +95,7 @@ export default function SharePage() {
           aria-label="Go home"
         >
           <img src={logoImg} width="36" height="36" alt="" />
-          <span className="text-[14px] font-normal text-white group-hover:text-[#F0EEFF] transition-colors">TrackSense Web</span>
+          <span className="text-[14px] font-normal text-white group-hover:text-[#F0EEFF] transition-colors">TrackSense.fm</span>
         </button>
 
         {status === 'valid' && data && (
@@ -255,7 +255,7 @@ export default function SharePage() {
                     ) : (
                       <div className="flex flex-col items-center gap-2 py-20 text-center">
                         <p className="text-[9px] font-semibold uppercase tracking-tight text-[#6B6784]">Nothing playing</p>
-                        <p className="text-[11px] text-[#534F6E] mt-0.5">Start playing something in TrackSense to see your queue here.</p>
+                        <p className="text-[11px] text-[#534F6E] mt-0.5">Start playing something in TrackSense.fm to see your queue here.</p>
                       </div>
                     )
                   ) : (
