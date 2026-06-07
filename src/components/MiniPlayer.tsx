@@ -19,6 +19,34 @@ function relativeLuminance(r: number, g: number, b: number): number {
 // Background is ~#151420 at full opacity — luminance ≈ 0.005
 const BG_LUMINANCE = 0.005
 
+function contrastRatio(lum1: number, lum2: number): number {
+  return (Math.max(lum1, lum2) + 0.05) / (Math.min(lum1, lum2) + 0.05)
+}
+
+// Device bar bg = primaryColor @ 0.5 alpha over the miniplayer base (#1C1A2C)
+function getDeviceBarTextColor(primaryColor: string | null | undefined, textColor: string | null | undefined): string {
+  const [bgR, bgG, bgB] = [28, 26, 44]
+  let barR = bgR, barG = bgG, barB = bgB
+  if (primaryColor?.startsWith('#') && primaryColor.length >= 7) {
+    const pr = parseInt(primaryColor.slice(1, 3), 16)
+    const pg = parseInt(primaryColor.slice(3, 5), 16)
+    const pb = parseInt(primaryColor.slice(5, 7), 16)
+    barR = Math.round(pr * 0.5 + bgR * 0.5)
+    barG = Math.round(pg * 0.5 + bgG * 0.5)
+    barB = Math.round(pb * 0.5 + bgB * 0.5)
+  }
+  const barLum = relativeLuminance(barR, barG, barB)
+
+  if (textColor?.startsWith('#') && textColor.length >= 7) {
+    const tr = parseInt(textColor.slice(1, 3), 16)
+    const tg = parseInt(textColor.slice(3, 5), 16)
+    const tb = parseInt(textColor.slice(5, 7), 16)
+    if (contrastRatio(relativeLuminance(tr, tg, tb), barLum) >= 3.5) return textColor
+  }
+
+  return contrastRatio(1, barLum) >= contrastRatio(0.01, barLum) ? '#ffffff' : 'rgba(0,0,0,0.8)'
+}
+
 function getForeground(hex: string | null): { primary: string; secondary: string; muted: string } {
   if (!hex) return { primary: '#ffffff', secondary: 'rgba(255,255,255,0.6)', muted: 'rgba(255,255,255,0.25)' }
   const r = parseInt(hex.slice(1, 3), 16)
@@ -186,6 +214,7 @@ export const MiniPlayer = React.memo(function MiniPlayer({
   repeatMode = "none",
 }: MiniPlayerProps) {
   const fg = getForeground(primaryColor ?? null)
+  const deviceBarTextColor = getDeviceBarTextColor(primaryColor, textColor)
 
   const playbackTimeRef = useRef(playbackTime)
   playbackTimeRef.current = playbackTime
@@ -204,7 +233,7 @@ export const MiniPlayer = React.memo(function MiniPlayer({
         {/* Device name */}
         <div className="px-4 py-1"
           style={{ background: `${hexToRgba(primaryColor ?? null, 0.5)}`}} >
-          <p className="text-xs flex items-center gap-1.5" style={{ color: textColor ?? undefined }}>
+          <p className="text-xs flex items-center gap-1.5" style={{ color: deviceBarTextColor }}>
             <span>Playing on <span className="font-bold">{audioOutput?.name ?? deviceModel ?? deviceID ?? 'Unknown Device'}</span></span>
             {deviceModel && deviceModel !== audioOutput?.name ? <span className="font-light opacity-80"> · {deviceModel}</span> : null}
           </p>
