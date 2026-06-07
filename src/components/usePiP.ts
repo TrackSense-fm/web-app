@@ -26,7 +26,7 @@ export function usePiP() {
     }
 
     try {
-      const win = await window.documentPictureInPicture.requestWindow({ width: 360, height: 200 })
+      const win = await window.documentPictureInPicture.requestWindow({ width: 360, height: 175 })
       pipWin.current = win
 
       // Copy all stylesheets (Tailwind, keyframes, fonts) from the main document

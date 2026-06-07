@@ -54,7 +54,7 @@ function AnimatedProgress({ playbackTime, isPaused, duration, color }: {
   }, [duration])
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '10px 6px', flexShrink: 0, cursor: 'not-allowed' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '8px 6px', flexShrink: 0, cursor: 'not-allowed' }}>
       <span ref={elapsedRef} style={{ fontSize: 11, fontWeight: 700, color, letterSpacing: '-0.01em', flexShrink: 0, fontFamily: "'Montserrat',system-ui,sans-serif", width: 22, lineHeight: 1 }}>0:00</span>
       <div style={{ flex: 1, height: 7, background: 'rgba(255,255,255,0.25)', borderRadius: 9999, position: 'relative' }}>
         <div ref={fillRef} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '0%', background: color, borderRadius: 9999 }} />
@@ -89,7 +89,7 @@ export function PiPPlayer({
   return (
     <div style={{
       position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-      padding: '16px 20px 20px', height: '100%', overflow: 'hidden',
+      padding: '12px 20px 14px', height: '100%', overflow: 'hidden',
       background: bg,
     }}>
 
@@ -116,7 +116,7 @@ export function PiPPlayer({
 
       <AnimatedProgress playbackTime={playbackTime} isPaused={isPaused} duration={duration} color={accent} />
 
-      <img src={logoImg} alt="TrackSense" style={{ position: 'absolute', top: 16, right: 16, width: 20, height: 20, opacity: 1, objectFit: 'contain' }} />
+      <img src={logoImg} alt="TrackSense" style={{ position: 'absolute', top: 12, right: 16, width: 20, height: 20, opacity: 1, objectFit: 'contain' }} />
 
       {/* Controls row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: accent, marginTop: 5, marginBottom: 4, paddingLeft: 8, paddingRight: 8 }}>
