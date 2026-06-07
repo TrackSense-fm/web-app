@@ -65,7 +65,7 @@ export default function AuthPage() {
   }
 
   const steps = [
-    { n: '01', text: <span>Open <strong className="text-[#0A0914] font-semibold">TrackSense</strong> on your phone.</span> },
+    { n: '01', text: <span>Open <strong className="text-[#0A0914] font-semibold">TrackSense.fm</strong> on your phone.</span> },
     { n: '02', text: <span>Tap your <strong className="text-[#0A0914] font-semibold">Profile</strong> avatar → Settings.</span> },
     { n: '03', text: <span>Copy from the <strong className="text-[#0A0914] font-semibold">Link a Device</strong> section.</span> },
   ]
@@ -87,7 +87,7 @@ export default function AuthPage() {
         <div className="w-full max-w-xs flex flex-col gap-5 flex-shrink-0">
 
         <div className="flex items-center px-1">
-          <img src={lockupImg} alt="TrackSense" style={{ height: 36, width: 'auto' }} />
+          <img src={lockupImg} alt="TrackSense.fm" style={{ height: 36, width: 'auto' }} />
         </div>
 
         {/* Card */}
@@ -105,7 +105,7 @@ export default function AuthPage() {
                 <span style={{ fontFamily: "'Montserrat', sans-serif", fontStyle: 'italic' }}>auth code.</span>
               </h1>
               <p className="text-[12px] text-[#9E9AB8] mt-2.5 leading-relaxed">
-                Open TrackSense on your phone to find your 8-character code.
+                Open TrackSense.fm on your phone to find your 8-character code.
               </p>
             </div>
 

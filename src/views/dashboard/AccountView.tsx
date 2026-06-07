@@ -120,7 +120,7 @@ export function AccountView() {
               Sign out
             </button>
 
-            <p className="text-[11px] tracking-tight text-[#3E3B56] text-center">TrackSense v{__APP_VERSION__}</p>
+            <p className="text-[11px] tracking-tight text-[#3E3B56] text-center">TrackSense.fm v{__APP_VERSION__}</p>
           </>
         )}
 

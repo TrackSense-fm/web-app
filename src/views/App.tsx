@@ -113,7 +113,7 @@ function App() {
 
         <div className="flex items-center gap-2.5">
           <img src={logoImg} width="32" height="32" alt="" />
-          <span className="text-[14px] font-normal text-[#E8E4FF] tracking-tight">TrackSense Web</span>
+          <span className="text-[14px] font-normal text-[#E8E4FF] tracking-tight">TrackSense.fm</span>
         </div>
 
         <div className="flex flex-col gap-10">
