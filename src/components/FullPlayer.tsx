@@ -19,16 +19,16 @@ function formatTime(s: number) {
 }
 
 function getForeground(hex: string | null): { primary: string; secondary: string; muted: string; subtle: string; border: string } {
-  if (!hex) return { primary: '#ffffff', secondary: 'rgba(255,255,255,0.6)', muted: 'rgba(255,255,255,0.25)', subtle: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.12)' }
+  if (!hex) return { primary: '#ffffff', secondary: 'rgba(255,255,255,0.75)', muted: 'rgba(255,255,255,0.35)', subtle: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.18)' }
   const r = parseInt(hex.slice(1, 3), 16)
   const g = parseInt(hex.slice(3, 5), 16)
   const b = parseInt(hex.slice(5, 7), 16)
   // Perceived luminance (WCAG)
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
   if (luminance > 0.5) {
-    return { primary: 'rgba(0,0,0,0.85)', secondary: 'rgba(0,0,0,0.5)', muted: 'rgba(0,0,0,0.2)', subtle: 'rgba(0,0,0,0.06)', border: 'rgba(0,0,0,0.12)' }
+    return { primary: 'rgba(0,0,0,0.85)', secondary: 'rgba(0,0,0,0.6)', muted: 'rgba(0,0,0,0.28)', subtle: 'rgba(0,0,0,0.08)', border: 'rgba(0,0,0,0.18)' }
   }
-  return { primary: '#ffffff', secondary: 'rgba(255,255,255,0.6)', muted: 'rgba(255,255,255,0.25)', subtle: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.12)' }
+  return { primary: '#ffffff', secondary: 'rgba(255,255,255,0.75)', muted: 'rgba(255,255,255,0.35)', subtle: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.18)' }
 }
 
 export function FullPlayer({
@@ -86,7 +86,7 @@ export function FullPlayer({
   const pct = duration > 0 ? Math.min((smoothTime / duration) * 100, 100) : 0
   const appleMusicConnected = localStorage.getItem('appleMusicLinked') === 'true'
   const fg = appleMusicConnected && textColor
-    ? { primary: textColor, secondary: `${textColor}99`, muted: `${textColor}40`, subtle: `${textColor}0F`, border: `${textColor}1F` }
+    ? { primary: textColor, secondary: `${textColor}BF`, muted: `${textColor}59`, subtle: `${textColor}14`, border: `${textColor}30` }
     : getForeground(primaryColor)
 
   return (
@@ -198,7 +198,7 @@ export function FullPlayer({
           {onClose && (
             <button
               onClick={onClose}
-              className="inline-flex items-center justify-center w-11 h-11 rounded-full cursor-pointer transition-opacity duration-200 hover:opacity-100 opacity-70 flex-shrink-0"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-full cursor-pointer transition-opacity duration-200 hover:opacity-100 opacity-85 flex-shrink-0"
               style={{ background: fg.subtle, border: `1px solid ${fg.border}`, color: fg.primary }}
               aria-label="Close player"
             >
