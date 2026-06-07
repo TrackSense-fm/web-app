@@ -1,5 +1,5 @@
 declare const MusicKit: {
-  configure(config: { developerToken: string; app: { name: string; build: string } }): Promise<void>
+  configure(config: { developerToken: string; app: { name: string; build: string; iconURL?: string } }): Promise<void>
   getInstance(): MusicKitInstance
 }
 
@@ -24,7 +24,7 @@ export async function ensureMusicKit(): Promise<MusicKitInstance> {
     const res = await fetch('https://getmusictoken-6jveqlm3va-uc.a.run.app')
     if (!res.ok) throw new Error('Failed to fetch MusicKit token')
     const { token } = await res.json()
-    await MusicKit.configure({ developerToken: token, app: { name: 'TrackSense', build: '1.0' } })
+    await MusicKit.configure({ developerToken: token, app: { name: 'TrackSense.fm', build: '1.0', iconURL: `${window.location.origin}/favicon-64.png` } })
     configured = true
   }
   return MusicKit.getInstance()
