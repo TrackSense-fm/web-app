@@ -376,6 +376,10 @@ export function SongDetailView() {
   }, [])
 
   useEffect(() => {
+    if (song?.title) document.title = `${song.title} — TrackSense.fm`
+  }, [song?.title])
+
+  useEffect(() => {
     if (!id) return
     let cancelled = false
     ensureMusicKit().then(music =>

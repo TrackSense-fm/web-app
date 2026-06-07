@@ -248,6 +248,10 @@ export function AlbumDetailView() {
     return addScrollBehaviour(headerRef, el)
   }, [])
 
+  useEffect(() => {
+    if (album?.title) document.title = `${album.title} — TrackSense.fm`
+  }, [album?.title])
+
   // Fetch higher-res artwork and colors from MusicKit
   useEffect(() => {
     if (!musicKitId) return
