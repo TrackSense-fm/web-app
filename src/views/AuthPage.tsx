@@ -1,5 +1,5 @@
 import { useState, useEffect, type KeyboardEvent, type ChangeEvent } from 'react'
-import logoImg from '../assets/logo.png'
+import lockupImg from '../assets/lockup-white.png'
 import { useNavigate } from 'react-router-dom'
 import { signInWithCustomToken, signOut, onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase'
@@ -86,9 +86,8 @@ export default function AuthPage() {
         {/* Card column */}
         <div className="w-full max-w-xs flex flex-col gap-5 flex-shrink-0">
 
-        <div className="flex items-center gap-2.5 px-1">
-          <img src={logoImg} width="28" height="28" alt="" />
-          <span className="text-[15px] font-medium text-white/60 tracking-tight">TrackSense Web</span>
+        <div className="flex items-center px-1">
+          <img src={lockupImg} alt="TrackSense" style={{ height: 36, width: 'auto' }} />
         </div>
 
         {/* Card */}
@@ -174,9 +173,9 @@ export default function AuthPage() {
           </div>
         </div>
           <div className="flex items-center justify-center gap-4 px-1">
-            <a href="https://tracksense.fm/privacy" target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/30 hover:text-white/60 transition-colors">Privacy</a>
-            <span className="text-white/20 text-[10px]">·</span>
-            <a href="https://tracksense.fm/support" target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/30 hover:text-white/60 transition-colors">Support</a>
+            <a href="https://tracksense.fm/privacy" target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/50 hover:text-white/80 transition-colors">Privacy</a>
+            <span className="text-white/35 text-[10px]">·</span>
+            <a href="https://tracksense.fm/support" target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/50 hover:text-white/80 transition-colors">Support</a>
           </div>
         </div>{/* end card column */}
 

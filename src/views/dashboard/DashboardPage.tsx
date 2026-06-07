@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { ensureMusicKit } from '../../lib/musickit'
-import logoImg from '../../assets/logo.png'
+import lockupImg from '../../assets/lockup-white.png'
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { onAuthStateChanged, type User } from 'firebase/auth'
 import { onValue, ref } from 'firebase/database'
@@ -262,9 +262,8 @@ export default function DashboardPage() {
       <div className="hidden md:flex w-[240px] flex-shrink-0 flex-col rounded-xl ml-3 my-3" style={{ background: '#1C1A2B', border: '1px solid rgba(255,255,255,0.18)' }}>
 
         {/* Logo */}
-        <div className="flex items-center gap-1.5 px-5 pt-4 pb-3 flex-shrink-0">
-          <img src={logoImg} width="28" height="28" alt="" />
-          <span className="text-[14px] font-normal text-[#E8E4FF] tracking-tight">TrackSense Web</span>
+        <div className="flex items-center px-5 pt-4 pb-3 flex-shrink-0">
+          <img src={lockupImg} alt="TrackSense" style={{ height: 28, width: 'auto' }} />
         </div>
 
         {/* Nav items + Playlists — all scroll together */}
