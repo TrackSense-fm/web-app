@@ -165,7 +165,11 @@ function StatsTab({ albumKey, uid, accent }: { albumKey: string; uid: string; ac
   )
 }
 
-function TracksTab({ musicKitId, accent }: { musicKitId: string; accent: string | null }) {
+function TracksTab({ musicKitId, accent, playQueue }: {
+  musicKitId: string
+  accent: string | null
+  playQueue: (options: { songs?: string[]; album?: string; playlist?: string; startPosition?: number }) => Promise<void>
+}) {
   const [tracks, setTracks] = useState<Track[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -201,11 +205,17 @@ function TracksTab({ musicKitId, accent }: { musicKitId: string; accent: string 
     </div>
   )
 
+  const trackIds = tracks.map(t => t.id)
+
   return (
     <div className="flex-1">
       <ul className="list-none p-0 m-0">
-        {tracks.map(track => (
-          <li key={track.id} className="px-5 py-2.5 flex items-center gap-3 border-b border-[#18172A]/50 last:border-0">
+        {tracks.map((track, i) => (
+          <li
+            key={track.id}
+            onClick={() => playQueue({ songs: trackIds, startPosition: i })}
+            className="px-5 py-2.5 flex items-center gap-3 hover:bg-white/[0.018] transition-colors duration-100 border-b border-[#18172A]/50 last:border-0 cursor-pointer"
+          >
             <span className="text-[12px] font-medium tracking-tight text-[#534F6E] w-5 text-right flex-shrink-0">{track.trackNumber}</span>
             <div className="flex-1 min-w-0">
               <p className="text-[14px] font-bold tracking-tight text-[#E8E4FF] truncate">{track.title}</p>
@@ -228,7 +238,7 @@ export function AlbumDetailView() {
   const musicKitId = rawId ? `l.${rawId}` : undefined
   const { state } = useLocation()
   const navigate = useNavigate()
-  const { uid } = useDashboard()
+  const { uid, playQueue } = useDashboard()
 
   const [album, setAlbum] = useState<Album | null>(state?.album ?? null)
   const [artwork, setArtwork] = useState<string | null>(state?.album?.artwork ?? null)
@@ -327,6 +337,7 @@ export function AlbumDetailView() {
         title={album.title}
         artistName={album.artistName}
         navigate={navigate}
+        onPlay={musicKitId ? () => playQueue({ album: musicKitId }) : undefined}
       />
       {/* Hero — sticky */}
       <div className="z-10 px-5 pt-0 mt-[-32px] pb-6" style={{ background: '#151420' }}>
@@ -352,15 +363,16 @@ export function AlbumDetailView() {
           <div className="flex flex-col min-w-0 flex-1 self-stretch">
             <h1 className="text-2xl font-bold tracking-tight leading-snug truncate" style={{ color: accent ?? '#E8E4FF' }}>{album.title}</h1>
             <p className="text-base font-medium tracking-tight mt-1 truncate" style={{ color: accent ? `${accent}BB` : '#9B97B8' }}>{album.artistName}</p>
-            <div
-              className="self-start flex items-center px-5 py-2.5 rounded-full opacity-40 cursor-not-allowed select-none mt-auto"
+            <button
+              onClick={musicKitId ? () => playQueue({ album: musicKitId }) : undefined}
+              className="self-start flex items-center px-5 py-2.5 rounded-full mt-auto transition-opacity hover:opacity-80 active:opacity-60 cursor-pointer"
               style={{ background: accent ?? '#2E2C45' }}
             >
               <svg width="12" height="13" viewBox="0 0 10 11" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ color: accent ? '#151420' : '#E8E4FF' }}>
                 <path d="M1 1.5L9 5.5L1 9.5V1.5Z" fill="currentColor" />
               </svg>
               <span className="text-sm font-semibold tracking-tight ml-1.5" style={{ color: accent ? '#151420' : '#E8E4FF' }}>Play</span>
-            </div>
+            </button>
           </div>
         </div>
       </div>
@@ -375,7 +387,7 @@ export function AlbumDetailView() {
       {/* Tab content */}
       <div className="min-h-[75vh]">
         {activeTab === 'stats' && albumKey && <StatsTab albumKey={albumKey} uid={uid} accent={accent} />}
-        {activeTab === 'tracks' && musicKitId && <TracksTab musicKitId={musicKitId} accent={accent} />}
+        {activeTab === 'tracks' && musicKitId && <TracksTab musicKitId={musicKitId} accent={accent} playQueue={playQueue} />}
       </div>
       <div className="h-24 flex-shrink-0" />
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import { ensureMusicKit, artworkUrl } from '../../lib/musickit'
 import { addScrollBehaviour, CustomPicker, StickyHeader } from './SongDetailView'
-import { SongRow } from '@/components/musicItems/SongRow'
+import { useDashboard } from './shared'
 
 interface PlaylistTrack {
   id: string
@@ -43,7 +43,16 @@ function pickAccentColor(bgColor: string | null, textColor1: string | null): str
   return textColor1
 }
 
-function TracksContent({ musicKitId, accent: _accent, navigate, setNavigating }: { musicKitId: string; accent: string | null, navigate: any, setNavigating: any }) {
+function formatDuration(ms: number): string {
+  const s = Math.round(ms / 1000)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+function TracksContent({ musicKitId, accent, playQueue }: {
+  musicKitId: string
+  accent: string | null
+  playQueue: (options: { songs?: string[]; playlist?: string; startPosition?: number }) => Promise<void>
+}) {
   const [tracks, setTracks] = useState<PlaylistTrack[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -79,27 +88,32 @@ function TracksContent({ musicKitId, accent: _accent, navigate, setNavigating }:
     </div>
   )
 
+  const trackIds = tracks.map(t => t.id)
+
   return (
     <div className="flex-1">
       <ul className="list-none p-0 m-0">
-        {tracks.map(track => (
-          <SongRow song={track} plays={null} setNavigating={setNavigating} navigate={navigate} />
-          // <li key={track.id} className="px-5 py-1.5 flex items-center gap-3 border-b border-[#18172A]/50 last:border-0">
-          //   {track.artwork ? (
-          //     <img src={track.artwork} alt="" className="w-8 h-8 rounded-md object-cover flex-shrink-0" />
-          //   ) : (
-          //     <div className="w-8 h-8 rounded-md bg-[#16152A] flex-shrink-0" />
-          //   )}
-          //   <div className="flex-1 min-w-0">
-          //     <p className="text-[14px] font-bold tracking-tight text-[#E8E4FF] truncate">{track.title}</p>
-          //     <p className="text-[12px] font-medium tracking-tight text-[#7B7898] truncate">{track.artistName}</p>
-          //   </div>
-          //   {track.durationMs > 0 && (
-          //     <span className="text-[12px] font-bold tracking-tight flex-shrink-0" style={{ color: accent ?? '#9B97B8' }}>
-          //       {formatDuration(track.durationMs)}
-          //     </span>
-          //   )}
-          // </li>
+        {tracks.map((track, i) => (
+          <li
+            key={track.id}
+            onClick={() => playQueue({ songs: trackIds, startPosition: i })}
+            className="px-5 py-1.5 flex items-center gap-3 hover:bg-white/[0.018] transition-colors duration-100 border-b border-[#18172A]/50 cursor-pointer"
+          >
+            {track.artwork ? (
+              <img src={track.artwork} alt="" className="w-8 h-8 rounded-md object-cover flex-shrink-0" />
+            ) : (
+              <div className="w-8 h-8 rounded-md bg-[#16152A] flex-shrink-0" />
+            )}
+            <div className="flex-1 min-w-0">
+              <p className="text-[14px] font-bold tracking-tight text-[#E8E4FF] truncate">{track.title}</p>
+              <p className="text-[12px] font-medium tracking-tight text-[#7B7898] truncate">{track.artistName}</p>
+            </div>
+            {track.durationMs > 0 && (
+              <span className="text-[12px] font-bold tracking-tight flex-shrink-0" style={{ color: accent ?? '#9B97B8' }}>
+                {formatDuration(track.durationMs)}
+              </span>
+            )}
+          </li>
         ))}
       </ul>
     </div>
@@ -111,13 +125,13 @@ export function PlaylistDetailView() {
   const musicKitId = rawId ? `p.${rawId}` : undefined
   const { state } = useLocation()
   const navigate = useNavigate()
+  const { playQueue } = useDashboard()
 
   const [playlist, setPlaylist] = useState<Playlist | null>(state?.playlist ?? null)
   const [artwork, setArtwork] = useState<string | null>(state?.playlist?.artwork ?? null)
   const [bgColor, setBgColor] = useState<string | null>(state?.playlist?.bgColor ?? null)
   const [textColor1, setTextColor1] = useState<string | null>(state?.playlist?.textColor1 ?? null)
   const [loading, setLoading] = useState(!state?.playlist)
-  const [, setNavigating] = useState(false)
 
   const headerRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -193,6 +207,7 @@ export function PlaylistDetailView() {
         title={playlist.name}
         artistName={playlist.curatorName}
         navigate={navigate}
+        onPlay={musicKitId ? () => playQueue({ playlist: musicKitId }) : undefined}
       />
 
       {/* Hero */}
@@ -221,25 +236,17 @@ export function PlaylistDetailView() {
             {playlist.curatorName && (
               <p className="text-base font-medium tracking-tight mt-1 truncate" style={{ color: accent ? `${accent}BB` : '#9B97B8' }}>{playlist.curatorName}</p>
             )}
-            <div
-              className="self-start flex items-center px-5 py-2.5 rounded-full opacity-40 cursor-not-allowed select-none mt-auto"
+            <button
+              onClick={() => musicKitId && playQueue({ playlist: musicKitId })}
+              className="self-start flex items-center px-5 py-2.5 rounded-full mt-auto transition-opacity hover:opacity-80 active:opacity-60 cursor-pointer"
               style={{ background: accent ?? '#2E2C45' }}
             >
               <svg width="12" height="13" viewBox="0 0 10 11" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ color: accent ? '#151420' : '#E8E4FF' }}>
                 <path d="M1 1.5L9 5.5L1 9.5V1.5Z" fill="currentColor" />
               </svg>
               <span className="text-sm font-semibold tracking-tight ml-1.5" style={{ color: accent ? '#151420' : '#E8E4FF' }}>Play</span>
-            </div>
+            </button>
           </div>
-          <button
-            disabled
-            className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full cursor-not-allowed opacity-0"
-            style={{ background: accent ?? '#2E2C45' }}
-          >
-            <svg width="12" height="13" viewBox="0 0 10 11" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ color: accent ? '#151420' : '#E8E4FF' }}>
-              <path d="M1 1.5L9 5.5L1 9.5V1.5Z" fill="currentColor" />
-            </svg>
-          </button>
         </div>
       </div>
 
@@ -252,7 +259,7 @@ export function PlaylistDetailView() {
 
       {/* Tracks */}
       <div className="min-h-[75vh]">
-        {musicKitId && <TracksContent musicKitId={musicKitId} accent={accent} navigate={navigate} setNavigating={setNavigating}/>}
+        {musicKitId && <TracksContent musicKitId={musicKitId} accent={accent} playQueue={playQueue} />}
       </div>
       <div className="h-24 flex-shrink-0" />
     </div>

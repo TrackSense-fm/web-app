@@ -246,7 +246,7 @@ export function CustomPicker({pickerRef, tabs, activeTab, setActiveTab}: {picker
 }
 
 export function StickyHeader({
-  headerRef, largeArtwork, accent, title, artistName, navigate
+  headerRef, largeArtwork, accent, title, artistName, navigate, onPlay
 }: {
   headerRef: RefObject<HTMLDivElement | null>
   largeArtwork: string | null
@@ -254,6 +254,7 @@ export function StickyHeader({
   title: string
   artistName: string
   navigate: (delta: number) => void
+  onPlay?: () => void
 }) {
   return (
     <div
@@ -300,10 +301,11 @@ export function StickyHeader({
         </p>
       </div>
 
-      <div className="flex items-center gap-1.5 opacity-40">
+      <div className="flex items-center gap-1.5">
         <button
-          disabled
-          className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full cursor-not-allowed"
+          onClick={onPlay}
+          disabled={!onPlay}
+          className={`flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full pointer-events-auto transition-opacity ${onPlay ? 'cursor-pointer hover:opacity-80 active:opacity-60' : 'opacity-40 cursor-not-allowed'}`}
           style={{ background: accent ?? '#2E2C45' }}
         >
           <svg width="16" height="16" viewBox="0 0 10 11" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ color: accent ? '#151420' : '#E8E4FF' }}>
@@ -320,7 +322,7 @@ export function StickyHeader({
 
         <button
           disabled
-          className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full cursor-not-allowed"
+          className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full cursor-not-allowed opacity-40"
           style={{ background: '#211F35' }}
         >
           <svg width="24" height="24" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -360,7 +362,7 @@ export function SongDetailView() {
   const id = rawId ? `i.${rawId}` : undefined
   const { state } = useLocation()
   const navigate = useNavigate()
-  const { uid } = useDashboard()
+  const { uid, playQueue } = useDashboard()
 
   const [song, setSong] = useState<Song | null>(state?.song ?? null)
   const [loading, setLoading] = useState(!state?.song)
@@ -436,6 +438,7 @@ export function SongDetailView() {
         title={song.title}
         artistName={song.artistName}
         navigate={navigate}
+        onPlay={id ? () => playQueue({ songs: [id] }) : undefined}
       />
       {/* Hero */}
       <div className="z-10 px-5 pt-0 mt-[-32px] pb-6" style={{ background: '#151420' }}>
@@ -467,8 +470,9 @@ export function SongDetailView() {
             {song.durationMs > 0 && (
               <div className='flex mt-auto gap-3'>
                 <button
-                  className="self-start flex items-center px-5 py-2.5 rounded-full opacity-40 cursor-not-allowed select-none"
-                style={{ maxHeight: 48, overflow: 'hidden', background: accent ?? '#2E2C45' }}
+                  onClick={id ? () => playQueue({ songs: [id] }) : undefined}
+                  className="self-start flex items-center px-5 py-2.5 rounded-full transition-opacity hover:opacity-80 active:opacity-60 cursor-pointer"
+                  style={{ maxHeight: 48, overflow: 'hidden', background: accent ?? '#2E2C45' }}
                 >
                   <svg width="12" height="13" viewBox="0 0 10 11" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ color: accent ? '#151420' : '#E8E4FF' }}>
                     <path
@@ -485,7 +489,7 @@ export function SongDetailView() {
                 </button>
                 <button
                   disabled
-                  className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full cursor-not-allowed opacity-60"
+                  className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full cursor-not-allowed opacity-40"
                   style={{ background: '#211F35' }}
                 >
                   <svg width="24" height="24" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
