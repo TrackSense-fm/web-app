@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import logoImg from '../assets/logo.png'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ref as storageRef, getDownloadURL } from 'firebase/storage'
-import { storage } from '../firebase'
+import { storage, getIdToken } from '../firebase'
 import { QueueItem } from '../components/QueueView'
 import { MiniPlayer } from '../components/MiniPlayer'
 import { FullPlayer } from '../components/FullPlayer'
@@ -67,7 +67,13 @@ export default function SharePage() {
 
     const controller = new AbortController()
 
-    fetch(`${VALIDATE_URL}/${code}`, { signal: controller.signal })
+    // Validating also grants this (possibly anonymous) user access to the
+    // owner's queue, so it has to carry the user's ID token.
+    getIdToken()
+      .then(token => fetch(`${VALIDATE_URL}/${code}`, {
+        signal: controller.signal,
+        headers: { Authorization: `Bearer ${token}` },
+      }))
       .then(res => res.json())
       .then((res: { valid: boolean } & Partial<ValidData>) => {
         if (res.valid) {
