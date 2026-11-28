@@ -47,10 +47,8 @@ npm run dev       # Start dev server
 npm run build     # Type-check + production build → dist/
 npm run lint      # ESLint
 npm run preview   # Preview the production build locally
-npm run deploy    # Deploy dist/ to Firebase Hosting (site: tracksense)
+npm run deploy    # Build + deploy to Firebase Hosting (site: tracksense)
 ```
-
-`npm run deploy` does not build first. Run `npm run build` before it, or you'll ship whatever is already in `dist/`.
 
 ## Routes
 
