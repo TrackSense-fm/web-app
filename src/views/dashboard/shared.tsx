@@ -13,6 +13,7 @@ export interface DashboardContext {
   stats: Stats
   avatarUrl: string | null
   setAvatarUrl: (url: string | null) => void
+  playQueue: (options: { songs?: string[]; playlist?: string; album?: string; startPosition?: number }) => Promise<void>
 }
 
 export function useDashboard() {

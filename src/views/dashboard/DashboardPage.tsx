@@ -15,6 +15,7 @@ import { auth, database, storage } from '../../firebase'
 import { QueueItem } from '../../components/QueueView'
 import { MiniPlayer } from '../../components/MiniPlayer'
 import { FullPlayer } from '../../components/FullPlayer'
+import { DevicesSheet } from '../../components/DevicesSheet'
 import { useQueueData } from '../../components/useQueueData'
 import { usePiP } from '../../components/usePiP'
 import { PiPPlayer } from '../../components/PiPPlayer'
@@ -55,10 +56,13 @@ export default function DashboardPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [user, setUser] = useState<User | null | undefined>(undefined)
-  const [showQueue, setShowQueue] = useState(false)
-  const [showLyrics, setShowLyrics] = useState(false)
-  const [showFullPlayer, setShowFullPlayer] = useState(false)
+  type RightSidebar = 'fullplayer' | 'queue' | 'lyrics' | 'devices' | null
+  const [sidebar, setSidebar] = useState<RightSidebar>(null)
   const [queueSource, setQueueSource] = useState<'fullplayer' | 'miniplayer'>('miniplayer')
+  const showFullPlayer = sidebar === 'fullplayer'
+  const showQueue = sidebar === 'queue'
+  const showLyrics = sidebar === 'lyrics'
+  const showDevices = sidebar === 'devices'
   const [queueScrolledPast, setQueueScrolledPast] = useState(false)
   const currentSongRowRef = React.useRef<HTMLDivElement>(null)
   const queueScrollRef = React.useRef<HTMLDivElement>(null)
@@ -142,7 +146,7 @@ export default function DashboardPage() {
     return () => { cancelled = true }
   }, [appleMusicConnected])
 
-  const { currentSong, upcoming, artwork, artworkDataUrl, primaryColor, textColor, isPaused, playbackTime, deviceID, deviceModel, audioOutput, shuffleMode, repeatMode, togglePlayPause, skipNext, skipPrevious, toggleShuffle, cycleRepeat } = useQueueData(user?.uid ?? '')
+  const { currentSong, upcoming, artwork, artworkDataUrl, primaryColor, textColor, isPaused, playbackTime, deviceID, deviceModel, audioOutput, shuffleMode, repeatMode, togglePlayPause, skipNext, skipPrevious, toggleShuffle, cycleRepeat, devices, activeDevice, playQueue } = useQueueData(user?.uid ?? '')
 
   const { isSupported: pipSupported, isOpen: pipOpen, open: openPiP, update: updatePiP } = usePiP()
 
@@ -207,7 +211,7 @@ export default function DashboardPage() {
   if (user === null) return null
 
   const stats: Stats = { libraryPlayedHours, songsCount, albumsCount, artistsCount, totalPlays }
-  const context: DashboardContext = { uid: user.uid, stats, avatarUrl, setAvatarUrl }
+  const context: DashboardContext = { uid: user.uid, stats, avatarUrl, setAvatarUrl, playQueue }
 
   return (
     <div className="h-screen bg-[#151420] flex overflow-hidden">
@@ -367,14 +371,15 @@ export default function DashboardPage() {
                 primaryColor={primaryColor}
                 isPaused={isPaused}
                 showQueue={showQueue}
-                onToggleQueue={() => { setShowQueue(q => !q); setQueueSource('miniplayer') }}
+                onToggleQueue={() => { setSidebar(s => s === 'queue' ? null : 'queue'); setQueueSource('miniplayer') }}
                 onTogglePlayPause={togglePlayPause}
                 onSkipNext={skipNext}
                 onSkipPrevious={skipPrevious}
                 onToggleShuffle={toggleShuffle}
                 onCycleRepeat={cycleRepeat}
-                onExpand={() => setShowFullPlayer(f => !f)}
+                onExpand={() => setSidebar(s => s === 'fullplayer' ? null : 'fullplayer')}
                 onPiP={pipSupported ? handlePiP : undefined}
+                onDevices={() => setSidebar(s => s === 'devices' ? null : 'devices')}
                 deviceID={deviceID}
                 deviceModel={deviceModel}
                 audioOutput={audioOutput}
@@ -410,8 +415,9 @@ export default function DashboardPage() {
                 onSkipPrevious={skipPrevious}
                 onToggleShuffle={toggleShuffle}
                 onCycleRepeat={cycleRepeat}
-                onExpand={() => setShowFullPlayer(f => !f)}
+                onExpand={() => setSidebar(s => s === 'fullplayer' ? null : 'fullplayer')}
                 onPiP={pipSupported ? handlePiP : undefined}
+                onDevices={() => setSidebar(s => s === 'devices' ? null : 'devices')}
                 deviceID={deviceID}
                 deviceModel={deviceModel}
                 audioOutput={audioOutput}
@@ -446,11 +452,12 @@ export default function DashboardPage() {
               onToggleShuffle={toggleShuffle}
               onCycleRepeat={cycleRepeat}
               showQueue={showQueue}
-              onToggleQueue={() => { setShowFullPlayer(false); setShowQueue(true); setShowLyrics(false); setQueueSource('fullplayer') }}
+              onToggleQueue={() => { setSidebar('queue'); setQueueSource('fullplayer') }}
               showLyrics={showLyrics}
-              onToggleLyrics={() => { setShowLyrics(l => !l); setShowQueue(false) }}
-              onClose={() => setShowFullPlayer(false)}
+              onToggleLyrics={() => setSidebar(s => s === 'lyrics' ? 'fullplayer' : 'lyrics')}
+              onClose={() => setSidebar(null)}
               onPiP={pipSupported ? handlePiP : undefined}
+              onDevices={() => setSidebar(s => s === 'devices' ? null : 'devices')}
               audioOutput={audioOutput}
               deviceModel={deviceModel}
               deviceID={deviceID}
@@ -466,14 +473,14 @@ export default function DashboardPage() {
         className="hidden md:flex flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out"
         style={{ width: showQueue ? '344px' : '0px' }}
       >
-        <div className="w-[320px] flex flex-col h-[calc(100%-24px)] px-5 pt-5 pb-8 flex-shrink-0 rounded-xl m-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.14)' }}>
+        <div className="w-[320px] flex flex-col h-[calc(100%-24px)] px-3 pt-5 pb-8 flex-shrink-0 rounded-xl m-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.14)' }}>
           {/* Fixed header */}
           <div className="flex-shrink-0 flex items-center justify-between px-2 mb-2">
-            <span className="text-base font-bold tracking-tight text-[#E8E4FF] transition-all duration-200">
+            <span className="text-lg font-bold tracking-tight text-[#E8E4FF] transition-all duration-200">
               {queueScrolledPast ? 'Up next' : 'Now playing'}
             </span>
             <button
-              onClick={() => { setShowQueue(false); if (queueSource === 'fullplayer') setShowFullPlayer(true) }}
+              onClick={() => setSidebar(queueSource === 'fullplayer' ? 'fullplayer' : null)}
               className="p-1 rounded-md text-[#9B97B8] hover:text-[#E8E4FF] transition-colors cursor-pointer"
               aria-label="Close queue"
             >
@@ -525,7 +532,7 @@ export default function DashboardPage() {
           <div className="flex-shrink-0 flex items-center justify-between px-2 mb-2">
             <span className="text-base font-bold tracking-tight text-[#E8E4FF]">Lyrics</span>
             <button
-              onClick={() => setShowLyrics(false)}
+              onClick={() => setSidebar('fullplayer')}
               className="p-1 rounded-md text-[#6B6784] hover:text-[#C8C4E0] transition-colors cursor-pointer"
               aria-label="Close lyrics"
             >
@@ -537,6 +544,21 @@ export default function DashboardPage() {
           <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center">
             <p className="text-[11px] text-[#3E3B56] text-center">Lyrics coming soon</p>
           </div>
+        </div>
+      </div>
+
+      {/* Right sidebar — Devices */}
+      <div
+        className="hidden md:flex flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out"
+        style={{ width: showDevices ? '344px' : '0px' }}
+      >
+        <div className="w-[320px] flex flex-col h-[calc(100%-24px)] px-3 pt-5 pb-8 flex-shrink-0 rounded-xl m-3" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.14)' }}>
+          <DevicesSheet
+            devices={devices}
+            activeDevice={activeDevice}
+            onClose={() => setSidebar(null)}
+            primaryColor={primaryColor}
+          />
         </div>
       </div>
 

@@ -7,8 +7,10 @@ import { QueueItem } from '../components/QueueView'
 import { MiniPlayer } from '../components/MiniPlayer'
 import { FullPlayer } from '../components/FullPlayer'
 import { useQueueData } from '../components/useQueueData'
+import { useWebPlayback } from '../components/useWebPlayback'
 import { usePiP } from '../components/usePiP'
 import { PiPPlayer } from '../components/PiPPlayer'
+import { DevicesSheet } from '../components/DevicesSheet'
 
 const VALIDATE_URL = import.meta.env.VITE_VALIDATE_CODE_URL as string
 
@@ -26,8 +28,20 @@ export default function SharePage() {
   const [data, setData] = useState<ValidData | null>(null)
   const [showQueue, setShowQueue] = useState(false)
   const [showFullPlayer, setShowFullPlayer] = useState(false)
+  const [showDevices, setShowDevices] = useState(false)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
-  const { loading: queueLoading, currentSong, upcoming, artwork, artworkDataUrl, primaryColor, textColor, isPaused, playbackTime, audioOutput, deviceModel, deviceID, shuffleMode, repeatMode } = useQueueData(data?.ownerUID ?? '')
+  const { loading: queueLoading, currentSong, upcoming, artwork, artworkDataUrl, primaryColor, textColor, isPaused, playbackTime, playbackTimestamp, audioOutput, deviceModel, deviceID, shuffleMode, repeatMode, togglePlayPause, skipNext, skipPrevious, toggleShuffle, cycleRepeat, devices, activeDevice, myDeviceId, isActiveWebClient, currentSongID, queueIDs } = useQueueData(data?.ownerUID ?? '')
+
+  useWebPlayback({
+    ownerId: data?.ownerUID ?? '',
+    isActive: isActiveWebClient,
+    currentSongID,
+    playbackTime,
+    playbackTimestamp,
+    isPlaying: !isPaused,
+    queueIDs,
+    myDeviceId,
+  })
 
   const { isSupported: pipSupported, isOpen: pipOpen, open: openPiP, update: updatePiP } = usePiP()
 
@@ -204,8 +218,16 @@ export default function SharePage() {
                           isPaused={isPaused}
                           showQueue={false}
                           onToggleQueue={() => {}}
+                          onTogglePlayPause={togglePlayPause}
+                          onSkipNext={skipNext}
+                          onSkipPrevious={skipPrevious}
+                          onToggleShuffle={toggleShuffle}
+                          onCycleRepeat={cycleRepeat}
                           onExpand={() => setShowFullPlayer(f => !f)}
                           onPiP={pipSupported ? handlePiP : undefined}
+                          onDevices={() => { setShowDevices(d => !d); setShowFullPlayer(false) }}
+                          audioOutput={audioOutput}
+                          deviceModel={deviceModel}
                           shuffleMode={shuffleMode}
                           repeatMode={repeatMode}
                         />
@@ -251,8 +273,16 @@ export default function SharePage() {
                             isPaused={isPaused}
                             showQueue={showQueue}
                             onToggleQueue={() => { setShowQueue(q => !q); setShowFullPlayer(false) }}
+                            onTogglePlayPause={togglePlayPause}
+                            onSkipNext={skipNext}
+                            onSkipPrevious={skipPrevious}
+                            onToggleShuffle={toggleShuffle}
+                            onCycleRepeat={cycleRepeat}
                             onExpand={() => { setShowFullPlayer(f => !f); setShowQueue(false) }}
                             onPiP={pipSupported ? handlePiP : undefined}
+                            onDevices={() => { setShowDevices(d => !d); setShowFullPlayer(false) }}
+                            audioOutput={audioOutput}
+                            deviceModel={deviceModel}
                             shuffleMode={shuffleMode}
                             repeatMode={repeatMode}
                           />
@@ -343,6 +373,25 @@ export default function SharePage() {
 
       </main>
 
+      {/* Devices — fixed right sidebar on SharePage */}
+      <div
+        className="fixed top-[73px] right-0 bottom-0 z-40 flex flex-col w-80 transition-transform duration-300 ease-in-out overflow-hidden"
+        style={{
+          background: '#0E0D1B',
+          borderLeft: '1px solid #1E1C2C',
+          transform: showDevices ? 'translateX(0)' : 'translateX(100%)',
+        }}
+      >
+        <div className="px-5 pt-5 pb-8">
+          <DevicesSheet
+            devices={devices}
+            activeDevice={activeDevice}
+            onClose={() => setShowDevices(false)}
+            primaryColor={primaryColor}
+          />
+        </div>
+      </div>
+
       {/* Full player — fixed right sidebar on SharePage */}
       <div
         className="fixed top-[73px] right-0 bottom-0 z-40 flex flex-col w-80 transition-transform duration-300 ease-in-out overflow-hidden"
@@ -361,9 +410,18 @@ export default function SharePage() {
             playbackTime={playbackTime}
             duration={currentSong.durationSeconds}
             isPaused={isPaused}
+            onTogglePlayPause={togglePlayPause}
+            onSkipNext={skipNext}
+            onSkipPrevious={skipPrevious}
+            onToggleShuffle={toggleShuffle}
+            onCycleRepeat={cycleRepeat}
+            showQueue={showQueue}
+            onToggleQueue={() => { setShowQueue(q => !q); setShowFullPlayer(false) }}
             onClose={() => setShowFullPlayer(false)}
             onPiP={pipSupported ? handlePiP : undefined}
+            onDevices={() => { setShowDevices(d => !d); setShowFullPlayer(false) }}
             audioOutput={audioOutput}
+            deviceModel={deviceModel}
             shuffleMode={shuffleMode}
             repeatMode={repeatMode}
           />

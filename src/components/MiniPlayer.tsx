@@ -182,6 +182,7 @@ export type MiniPlayerProps = {
   onCycleRepeat?: () => void;
   onExpand?: () => void;
   onPiP?: () => void;
+  onDevices?: () => void;
   deviceID?: string | null;
   deviceModel?: string | null;
   audioOutput?: AudioOutput | null;
@@ -207,6 +208,7 @@ export const MiniPlayer = React.memo(function MiniPlayer({
   onCycleRepeat,
   onExpand,
   onPiP,
+  onDevices,
   deviceID,
   deviceModel,
   audioOutput,
@@ -303,7 +305,11 @@ export const MiniPlayer = React.memo(function MiniPlayer({
             )}
           </div>
 
-          <button disabled className="ml-2 flex-shrink-0 inline-flex items-center justify-center cursor-not-allowed opacity-40">
+          <button
+            onClick={onDevices ? e => { e.stopPropagation(); onDevices() } : undefined}
+            disabled={!onDevices}
+            className={`ml-2 flex-shrink-0 inline-flex items-center justify-center transition-opacity duration-150 ${onDevices ? 'cursor-pointer hover:opacity-80 active:opacity-60' : 'cursor-not-allowed opacity-40'}`}
+          >
             <AudioOutputIcon audioOutput={audioOutput} size={26} style={{ color: fg.primary }} />
           </button>
 
@@ -355,6 +361,7 @@ export const MiniPlayer = React.memo(function MiniPlayer({
   prev.shuffleMode === next.shuffleMode &&
   prev.repeatMode === next.repeatMode &&
   prev.onPiP === next.onPiP &&
+  prev.onDevices === next.onDevices &&
   prev.onTogglePlayPause === next.onTogglePlayPause &&
   prev.onSkipNext === next.onSkipNext &&
   prev.onSkipPrevious === next.onSkipPrevious &&

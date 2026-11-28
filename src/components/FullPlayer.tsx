@@ -51,6 +51,7 @@ export function FullPlayer({
   onToggleLyrics,
   onClose,
   onPiP,
+  onDevices,
   audioOutput,
   deviceModel,
   deviceID,
@@ -76,6 +77,7 @@ export function FullPlayer({
   onToggleLyrics?: () => void
   onClose?: () => void
   onPiP?: () => void
+  onDevices?: () => void
   audioOutput?: AudioOutput | null
   deviceModel?: string | null
   deviceID?: string | null
@@ -219,8 +221,12 @@ export function FullPlayer({
             </button>
           )}
 
-          <button disabled className="inline-flex items-center justify-center p-2 rounded-lg cursor-not-allowed">
-            <AudioOutputIcon audioOutput={audioOutput} size={26} style={{ color: fg.muted }} />
+          <button
+            onClick={onDevices}
+            disabled={!onDevices}
+            className={`inline-flex items-center justify-center p-2 rounded-lg transition-opacity duration-150 ${onDevices ? 'cursor-pointer hover:opacity-100 opacity-80' : 'cursor-not-allowed opacity-40'}`}
+          >
+            <AudioOutputIcon audioOutput={audioOutput} size={26} style={{ color: onDevices ? fg.primary : fg.muted }} />
           </button>
 
           {onPiP && (
