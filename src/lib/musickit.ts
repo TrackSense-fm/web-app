@@ -5,9 +5,26 @@ declare const MusicKit: {
   getInstance(): MusicKitInstance
 }
 
+export interface MusicKitPlayer {
+  currentPlaybackTime: number
+  playbackState: number
+  seekToTime(time: number): Promise<void>
+}
+
+export interface QueueDescriptor {
+  song?: string
+  songs?: string[]
+  startPosition?: number
+}
+
 export interface MusicKitInstance {
   isAuthorized: boolean
+  storefrontId?: string
   authorize(): Promise<string>
+  setQueue(descriptor: QueueDescriptor): Promise<void>
+  play(): Promise<void>
+  pause(): void
+  player: MusicKitPlayer
   api: {
     music(path: string, params?: Record<string, unknown>): Promise<{ data: { data: MKResource[] } }>
   }
